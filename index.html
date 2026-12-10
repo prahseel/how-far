@@ -5,101 +5,129 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How far</title>
 <meta name="theme-color" content="#1d4f91">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: plain, quick, a tool used standing in a car park
-   IDEA: a UK road direction sign — place names with distances
-   PICTURE: the results board itself, blue sign with white lettering
-   COLOUR and TYPE: sign blue, white, one yellow accent; system sans, bold numbers
-   LAYOUT: one column: filter chips, big check button, board, then the list editor */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1420);--card:light-dark(#fff,#162033);--ink:light-dark(#111823,#e9eef6);--mute:light-dark(#5a6576,#9aa7ba);--line:light-dark(#dde3ec,#263247);--soft:light-dark(#e6edf7,#1f2c44);--sign:#1d4f91;--acc:#ffd200;--bad:#c0392b}
+   IDEA: a UK road direction sign — place names, arrows, distances
+   PICTURE: the results board, a white-bordered blue sign that fills the width
+   COLOUR and TYPE: sign blue field, white, one road-marking yellow; Overpass (highway lettering)
+   LAYOUT: blue band with title, filters and button; sign board; places list; settings */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0b111c);--card:light-dark(#fff,#151e2e);--ink:light-dark(#0f1722,#e8edf5);--mute:light-dark(#5a6576,#98a5b8);--line:light-dark(#dbe2ec,#243048);--soft:light-dark(#e7eef8,#1d2a42);--link:light-dark(#1d4f91,#8db4ff);--sign:#1d4f91;--sign2:#16407a;--acc:#ffd200;--bad:light-dark(#c0392b,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
-main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
-h1{font-size:32px;line-height:1.05;margin:6px 0 4px}
-h2{font-size:20px;margin:28px 0 10px}
-p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
-button,input,select{font:inherit;font-size:16px}
-button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
-.status{min-height:24px;font-size:14px;color:var(--mute)}
-.inline{display:flex;gap:8px}.inline button{flex:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%;font:inherit;font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>How far?</h1>
-<p class="mute">Your places, and the nearest one of each to where you stand now.</p>
 
 <style>
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{min-height:40px;border-radius:999px;padding:0 14px;background:var(--card);font-size:15px}
-.chip[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff;font-weight:600}
-.chip .n{opacity:.7;font-size:13px;margin-left:4px}
-.go{width:100%;min-height:64px;background:var(--sign);color:#fff;border:0;font-size:20px;font-weight:700;margin:14px 0 4px}
-.go:disabled{opacity:.6}
+.top{background:var(--sign);color:#fff;padding:22px 0 26px;background-image:linear-gradient(160deg,#2160a8 0%,var(--sign) 45%,var(--sign2) 100%)}
+.hd{display:flex;align-items:center;gap:14px}
+.hd svg{flex:none;width:52px;height:52px}
+h1{font-size:36px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{margin:2px 0 0;font-size:15px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{min-height:38px;border-radius:999px;padding:0 14px;background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--sign)}
+.chip .n{opacity:.65;font-size:13px;margin-left:5px;font-weight:400}
+.go{width:100%;min-height:60px;margin-top:16px;background:var(--acc);color:#10213d;border:0;border-radius:14px;font-size:19px;font-weight:800;box-shadow:0 4px 0 #c9a500,0 10px 24px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;gap:10px}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #c9a500,0 6px 14px rgba(0,0,0,.25)}
+.go:disabled{opacity:.8;cursor:wait}
+.go .spin{width:18px;height:18px;border:3px solid rgba(16,33,61,.25);border-top-color:#10213d;border-radius:50%;animation:sp 0.8s linear infinite;display:none}
+.go:disabled .spin{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.status{min-height:22px;font-size:14px;margin-top:10px;opacity:.9}
 </style>
-<div class="chips" id="chips" aria-label="Filter by category"></div>
-<button class="go" id="go">Check distances</button>
-<div class="status" id="status" role="status"></div>
+<header class="top">
+  <div class="wrap">
+    <div class="hd">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" rx="9" fill="#fff"/><rect x="5" y="5" width="42" height="42" rx="6" fill="#1d4f91"/><path d="M14 33 L26 15 L38 33" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 17 V39" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="26" cy="41" r="2.4" fill="#ffd200"/></svg>
+      <div><h1>How far?</h1><p class="sub">The nearest of each of your places, from where you are now.</p></div>
+    </div>
+    <div class="chips" id="chips" aria-label="Filter by category"></div>
+    <button class="go" id="go"><span class="spin" aria-hidden="true"></span><span id="goTxt">Check distances</span></button>
+    <div class="status" id="status" role="status"></div>
+  </div>
+</header>
 
 <style>
-.board{background:var(--sign);color:#fff;border-radius:14px;border:4px solid #fff;box-shadow:0 0 0 2px var(--sign),0 8px 24px rgba(0,0,0,.18);padding:6px 0;margin-top:14px}
-.board:empty{display:none}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.22);align-items:baseline}
+main{padding-bottom:60px}
+.board{background:var(--sign);color:#fff;border-radius:16px;border:4px solid #fff;box-shadow:0 0 0 2px var(--sign),0 14px 30px rgba(10,30,70,.22);margin-top:-2px;overflow:hidden;position:relative;top:18px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 12px;padding:14px 16px;border-top:1px solid rgba(255,255,255,.2);align-items:center}
 .row:first-child{border-top:0}
-.nm{font-weight:700;font-size:20px;line-height:1.2}
-.cat{display:inline-block;font-size:12px;font-weight:600;background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:3px;white-space:nowrap}
-.ds{font-weight:800;font-size:24px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row.first{background:rgba(255,255,255,.07)}
+.ar{width:28px;height:28px;align-self:start;margin-top:2px}
+.nm{font-weight:800;font-size:21px;line-height:1.15}
+.cats{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.cat{font-size:12px;font-weight:600;background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.ds{font-weight:800;font-size:26px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
 .ds.near{color:var(--acc)}
-.ad{grid-column:1/-1;font-size:14px;opacity:.85}
-.more{grid-column:1/-1;font-size:13px;opacity:.75}
-.ad a{color:#fff;font-weight:600}
+.ad{grid-column:2/-1;font-size:14px;opacity:.85;margin-top:4px}
+.more{grid-column:2/-1;font-size:13px;opacity:.7}
+.ad a{color:#fff;font-weight:700;text-underline-offset:3px}
 .err{color:#ffd9d4}
+.hint{padding:26px 20px;text-align:center;font-size:16px;opacity:.9}
+.hint b{color:var(--acc)}
+h2{font-size:22px;font-weight:800;margin:54px 0 12px}
 </style>
-<div class="board" id="board" aria-live="polite"></div>
+<main class="wrap">
+<div class="board" id="board" aria-live="polite"><div class="hint">Tap <b>Check distances</b> to see how far away your places are.</div></div>
 
 <style>
-.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 8px;padding:8px 6px 8px 14px;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}.list li .pn{font-weight:600;overflow-wrap:anywhere}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-.tag{font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:6px;padding:1px 7px;white-space:nowrap}
-.list li .ed{border:0;background:none;color:var(--sign);min-width:44px;padding:0 8px;font-weight:600}
-:root[data-theme=dark] .list li .ed{color:#8db4ff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .list li .ed{color:#8db4ff}}
-.list li .rm{border:0;background:none;color:var(--bad);min-width:44px;padding:0 8px}
-.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 10px}
-.ck label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
-.ck label:has(input:checked){border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign);font-weight:600}
-.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--sign);flex:none}
-.list:empty::after{content:"No places yet. Add one below.";display:block;padding:14px;color:var(--mute)}
-.add{display:flex;gap:8px;margin-top:10px}.add button{background:var(--sign);color:#fff;border:0;flex:none}
-.confirm{background:var(--soft);border:2px solid var(--sign);border-radius:12px;padding:14px;margin-top:10px}
-.confirm[hidden]{display:none}
-.confirm p{margin:0 0 8px}.confirm .why{font-size:13px;color:var(--mute);margin:6px 0 10px}
-.confirm .btns{display:flex;gap:8px}.confirm .ok{background:var(--sign);color:#fff;border:0;flex:1}
+.list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(20,40,80,.06);border:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:12px 8px 12px 16px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}.list li .pn{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:6px;padding:1px 8px;white-space:nowrap}
+.list li .ed,.list li .rm{border:0;background:none;min-width:44px;padding:0 10px;font-weight:700;font-size:15px}
+.list li .ed{color:var(--link)}.list li .rm{color:var(--bad)}
+.list:empty::after{content:"No places yet. Add one below.";display:block;padding:18px;color:var(--mute)}
+.add{display:flex;gap:8px;margin-top:12px}.add button{background:var(--sign);color:#fff;border:0;flex:none;font-weight:700;padding:0 20px;min-height:48px}
 </style>
 <h2>My places</h2>
 <ul class="list" id="list"></ul>
 <form class="add" id="addForm">
-  <input id="newName" placeholder="e.g. Costa, Sainsbury's" autocomplete="off" aria-label="Place name">
+  <input id="newName" placeholder="Add a place, e.g. Costa" autocomplete="off" aria-label="Place name">
   <button type="submit">Add</button>
 </form>
-<div class="confirm" id="confirm" hidden>
-  <p id="cQ">Are these the right categories for <strong id="cName"></strong>?</p>
+
+<style>
+.veil{position:fixed;inset:0;background:rgba(8,16,30,.5);z-index:10}
+.veil[hidden],.confirm[hidden]{display:none}
+.confirm{position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:86vh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);max-width:640px;margin:0 auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.confirm h3{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.confirm .why{font-size:14px;color:var(--mute);margin:4px 0 12px}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:0 0 12px}
+.ck label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.ck label:has(input:checked){border-color:var(--sign);background:var(--soft);font-weight:700}
+.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--sign);flex:none}
+.confirm .btns{display:flex;gap:8px;margin-top:4px}.confirm .ok{background:var(--sign);color:#fff;border:0;flex:1;font-weight:700;min-height:50px}.confirm #cCancel{min-height:50px}
+</style>
+<div class="veil" id="veil" hidden></div>
+<div class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cQ" hidden>
+  <div class="grab"></div>
+  <h3 id="cQ">Are these the right categories for <span id="cName"></span>?</h3>
   <p class="why" id="cWhy"></p>
   <div class="ck" id="cCats" role="group" aria-label="Categories"></div>
-  <input id="newCat" placeholder="Add a new category (optional)" autocomplete="off" aria-label="New category name" style="margin-bottom:10px">
+  <input id="newCat" placeholder="Add a new category (optional)" autocomplete="off" aria-label="New category name" style="margin-bottom:12px">
   <div class="btns"><button type="button" class="ok" id="cOk">Yes, add it</button><button type="button" id="cCancel">Cancel</button></div>
 </div>
 
 <style>
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:28px}
-summary{cursor:pointer;font-weight:700;min-height:28px}
-label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:32px}
+summary{cursor:pointer;font-weight:800;font-size:17px;min-height:28px}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+.inline{display:flex;gap:8px}.inline button{flex:none;min-height:48px}
+.foot{color:var(--mute);font-size:14px;margin-top:16px}
 </style>
 <details id="settings">
   <summary>Settings</summary>
@@ -108,7 +136,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
     <button type="button" id="saveKey">Save</button>
   </div>
-  <p class="mute" style="margin-top:6px">Kept only in this browser. Turn on "Maps JavaScript API" and "Places API (New)" for the key.</p>
+  <p class="foot" style="margin-top:6px">Kept only in this browser. Turn on "Maps JavaScript API" and "Places API (New)" for the key.</p>
   <label for="units">Units</label>
   <select id="units"><option value="mi">Miles</option><option value="km">Kilometres</option></select>
   <label for="radius">Search area</label>
@@ -119,7 +147,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <option value="50000">50 km (about 31 miles)</option>
   </select>
 </details>
-<p class="mute" style="margin-top:14px">Distances are straight-line ("as the crow flies"). Tap Directions for the route.</p>
+<p class="foot">Distances are straight-line ("as the crow flies"). Tap Directions for the route.</p>
 </main>
 
 <script>
@@ -201,15 +229,16 @@ function catsFromTypes(types){
   for (const t of types) for (const [re, cat] of TYPES) if (re.test(t) && !out.includes(cat)) { out.push(cat); break; }
   return out;
 }
+// A–Z, with "Other" always last
+const sortCats = list => [...new Set(list)].sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b, 'en-GB', { sensitivity: 'base' }));
 function allCats(){
-  const used = places.flatMap(p => p.cats);
-  return [...new Set([...BASE_CATS.filter(c => c !== 'Other'), ...customCats, ...used.filter(c => c !== 'Other'), 'Other'])];
+  return sortCats([...BASE_CATS, ...customCats, ...places.flatMap(p => p.cats)]);
 }
 function save(){ store.set('places', places); store.set('cats', customCats); store.set('filter', filter); }
 
 function renderList(){
   $('list').innerHTML = places.map((p, i) =>
-    `<li><div><div class="pn">${esc(p.name)}</div><div class="tags">${p.cats.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>` +
+    `<li><div><div class="pn">${esc(p.name)}</div><div class="tags">${sortCats(p.cats).map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>` +
     `<button type="button" class="ed" data-i="${i}" aria-label="Change categories for ${esc(p.name)}">Edit</button>` +
     `<button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
 }
@@ -252,11 +281,12 @@ function openConfirm(name, cats, why, index){
   $('newCat').value = '';
   $('cWhy').textContent = why;
   $('cOk').textContent = index == null ? 'Yes, add it' : 'Save';
-  $('confirm').hidden = false;
-  $('confirm').scrollIntoView({ block: 'nearest' });
-  ($('cCats').querySelector('input:checked') || $('cCats').querySelector('input')).focus();
+  $('confirm').hidden = false; $('veil').hidden = false;
+  ($('cCats').querySelector('input:checked') || $('cCats').querySelector('input')).focus({ preventScroll: true });
 }
-function closeConfirm(){ $('confirm').hidden = true; pending = null; }
+function closeConfirm(){ $('confirm').hidden = true; $('veil').hidden = true; pending = null; }
+$('veil').addEventListener('click', closeConfirm);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pending) closeConfirm(); });
 $('cCancel').addEventListener('click', () => { closeConfirm(); $('newName').focus(); });
 $('newCat').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('cOk').click(); } });
 $('cOk').addEventListener('click', () => {
@@ -378,18 +408,21 @@ async function findNearest(Place, Rank, name, here){
 let lastResults = null;
 function renderBoard(results){
   const names = new Set(shown().map(p => p.name));
-  const catOf = n => ((places.find(p => p.name === n) || {}).cats || []).join(' · ');
+  const catsOf = n => sortCats((places.find(p => p.name === n) || {}).cats || []);
   const vis = results.filter(r => names.has(r.query));
   const sorted = [...vis].sort((a, b) => (a.hits[0]?.d ?? Infinity) - (b.hits[0]?.d ?? Infinity));
   const best = sorted[0]?.hits[0]?.d;
-  const title = r => `<div class="nm">${esc(r.query)}<span class="cat">${esc(catOf(r.query))}</span></div>`;
-  $('board').innerHTML = sorted.map(r => {
-    if (r.error) return `<div class="row">${title(r)}<div class="ds">–</div><div class="ad err">${esc(r.error)}</div></div>`;
+  if (!sorted.length) { $('board').innerHTML = '<div class="hint">No results for these categories yet. Tap <b>Check distances</b>.</div>'; return; }
+  const arrow = '<svg class="ar" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h15M14 7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const head = (r, ds, near) => `${arrow}<div class="nm">${esc(r.query)}</div><div class="ds${near ? ' near' : ''}">${ds}</div>` +
+    `<div class="cats">${catsOf(r.query).map(c => `<span class="cat">${esc(c)}</span>`).join('')}</div>`;
+  $('board').innerHTML = sorted.map((r, i) => {
+    if (r.error) return `<div class="row">${head(r, '–')}<div class="ad err">${esc(r.error)}</div></div>`;
     const h = r.hits[0];
-    if (!h) return `<div class="row">${title(r)}<div class="ds">–</div><div class="ad">None found in the search area.</div></div>`;
+    if (!h) return `<div class="row">${head(r, '–')}<div class="ad">None found in the search area.</div></div>`;
     const dir = 'https://www.google.com/maps/dir/?api=1&destination=' + h.loc.lat + ',' + h.loc.lng + '&destination_place_id=' + encodeURIComponent(h.id);
     const more = r.hits.slice(1, 3).map(x => fmt(x.d));
-    return `<div class="row">${title(r)}<div class="ds${h.d === best ? ' near' : ''}">${fmt(h.d)}</div>
+    return `<div class="row${i === 0 ? ' first' : ''}">${head(r, fmt(h.d), h.d === best)}
       <div class="ad">${esc(h.name)} · ${esc(h.addr)} · <a href="${esc(dir)}" target="_blank" rel="noopener">Directions</a></div>
       ${more.length ? `<div class="more">Next nearest: ${esc(more.join(', '))}</div>` : ''}</div>`;
   }).join('');
@@ -399,7 +432,7 @@ $('go').addEventListener('click', async () => {
   const list = shown();
   if (!list.length) { setStatus(places.length ? 'No places in the chosen categories.' : 'Add a place first.'); return; }
   if (!apiKey) { setStatus('Add your Google Maps API key in Settings first.'); $('settings').open = true; return; }
-  $('go').disabled = true;
+  $('go').disabled = true; $('goTxt').textContent = 'Checking…';
   try {
     setStatus('Finding your location…');
     const [here] = await Promise.all([getPosition(), loadMaps()]);
@@ -415,7 +448,7 @@ $('go').addEventListener('click', async () => {
   } catch (e) {
     setStatus(e.message || String(e));
   } finally {
-    $('go').disabled = false;
+    $('go').disabled = false; $('goTxt').textContent = 'Check distances';
   }
 });
 
