@@ -10,8 +10,8 @@
    IDEA: a UK road direction sign — place names with distances
    PICTURE: the results board itself, blue sign with white lettering
    COLOUR and TYPE: sign blue, white, one yellow accent; system sans, bold numbers
-   LAYOUT: one column, big check button, board, then the list editor */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1420);--card:light-dark(#fff,#162033);--ink:light-dark(#111823,#e9eef6);--mute:light-dark(#5a6576,#9aa7ba);--line:light-dark(#dde3ec,#263247);--sign:#1d4f91;--signd:#163e73;--acc:#ffd200;--bad:#c0392b}
+   LAYOUT: one column: filter chips, big check button, board, then the list editor */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1420);--card:light-dark(#fff,#162033);--ink:light-dark(#111823,#e9eef6);--mute:light-dark(#5a6576,#9aa7ba);--line:light-dark(#dde3ec,#263247);--soft:light-dark(#e6edf7,#1f2c44);--sign:#1d4f91;--acc:#ffd200;--bad:#c0392b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
@@ -23,28 +23,6 @@ button,input,select{font:inherit;font-size:16px}
 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
-.go{width:100%;min-height:64px;background:var(--sign);color:#fff;border:0;font-size:20px;font-weight:700;margin:14px 0 4px}
-.go:disabled{opacity:.6}
-.board{background:var(--sign);color:#fff;border-radius:14px;border:4px solid #fff;box-shadow:0 0 0 2px var(--sign),0 8px 24px rgba(0,0,0,.18);padding:6px 0;margin-top:14px}
-.board:empty{display:none}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.22);align-items:baseline}
-.row:first-child{border-top:0}
-.nm{font-weight:700;font-size:20px;line-height:1.2}
-.ds{font-weight:800;font-size:24px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.ds.near{color:var(--acc)}
-.ad{grid-column:1/-1;font-size:14px;opacity:.85}
-.more{grid-column:1/-1;font-size:13px;opacity:.75}
-.ad a{color:#fff;font-weight:600}
-.err{color:#ffd9d4}
-.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.list li{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}.list li span{flex:1;font-weight:600}
-.list li button{border:0;background:none;color:var(--bad);min-width:44px}
-.list:empty::after{content:"No places yet. Add one below.";display:block;padding:14px;color:var(--mute)}
-.add{display:flex;gap:8px;margin-top:10px}.add button{background:var(--sign);color:#fff;border:0;flex:none}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:28px}
-summary{cursor:pointer;font-weight:700;min-height:28px}
-label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .status{min-height:24px;font-size:14px;color:var(--mute)}
 .inline{display:flex;gap:8px}.inline button{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -55,17 +33,68 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 <h1>How far?</h1>
 <p class="mute">Your places, and the nearest one of each to where you stand now.</p>
 
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:40px;border-radius:999px;padding:0 14px;background:var(--card);font-size:15px}
+.chip[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff;font-weight:600}
+.chip .n{opacity:.7;font-size:13px;margin-left:4px}
+.go{width:100%;min-height:64px;background:var(--sign);color:#fff;border:0;font-size:20px;font-weight:700;margin:14px 0 4px}
+.go:disabled{opacity:.6}
+</style>
+<div class="chips" id="chips" aria-label="Filter by category"></div>
 <button class="go" id="go">Check distances</button>
 <div class="status" id="status" role="status"></div>
+
+<style>
+.board{background:var(--sign);color:#fff;border-radius:14px;border:4px solid #fff;box-shadow:0 0 0 2px var(--sign),0 8px 24px rgba(0,0,0,.18);padding:6px 0;margin-top:14px}
+.board:empty{display:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.22);align-items:baseline}
+.row:first-child{border-top:0}
+.nm{font-weight:700;font-size:20px;line-height:1.2}
+.cat{display:inline-block;font-size:12px;font-weight:600;background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:3px;white-space:nowrap}
+.ds{font-weight:800;font-size:24px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.ds.near{color:var(--acc)}
+.ad{grid-column:1/-1;font-size:14px;opacity:.85}
+.more{grid-column:1/-1;font-size:13px;opacity:.75}
+.ad a{color:#fff;font-weight:600}
+.err{color:#ffd9d4}
+</style>
 <div class="board" id="board" aria-live="polite"></div>
 
+<style>
+.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,10em) auto;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}.list li .pn{font-weight:600;overflow-wrap:anywhere}
+.list li select{min-height:40px;font-size:15px;padding:0 8px}
+.list li .rm{border:0;background:none;color:var(--bad);min-width:44px;padding:0 8px}
+.list:empty::after{content:"No places yet. Add one below.";display:block;padding:14px;color:var(--mute)}
+.add{display:flex;gap:8px;margin-top:10px}.add button{background:var(--sign);color:#fff;border:0;flex:none}
+.confirm{background:var(--soft);border:2px solid var(--sign);border-radius:12px;padding:14px;margin-top:10px}
+.confirm[hidden]{display:none}
+.confirm p{margin:0 0 8px}.confirm .why{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.confirm .btns{display:flex;gap:8px}.confirm .ok{background:var(--sign);color:#fff;border:0;flex:1}
+#newCatRow[hidden]{display:none}
+@media(max-width:420px){.list li{grid-template-columns:minmax(0,1fr) auto;padding-block:10px}.list li select{grid-column:1;grid-row:2}.list li .rm{grid-row:1/3;grid-column:2}}
+</style>
 <h2>My places</h2>
 <ul class="list" id="list"></ul>
 <form class="add" id="addForm">
   <input id="newName" placeholder="e.g. Costa, Sainsbury's" autocomplete="off" aria-label="Place name">
   <button type="submit">Add</button>
 </form>
+<div class="confirm" id="confirm" hidden>
+  <p>Is this the right category for <strong id="cName"></strong>?</p>
+  <select id="cCat" aria-label="Category"></select>
+  <div id="newCatRow" style="margin-top:8px" hidden><input id="newCat" placeholder="New category name" autocomplete="off" aria-label="New category name"></div>
+  <p class="why" id="cWhy"></p>
+  <div class="btns"><button type="button" class="ok" id="cOk">Yes, add it</button><button type="button" id="cCancel">Cancel</button></div>
+</div>
 
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:28px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+</style>
 <details id="settings">
   <summary>Settings</summary>
   <label for="key">Google Maps API key</label>
@@ -95,8 +124,51 @@ const store = {
   set(k, v){ try{ localStorage.setItem('howfar.'+k, JSON.stringify(v)); }catch(e){} }
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-let places = store.get('places', ['Costa', "Sainsbury's"]);
+const BASE_CATS = ['Coffee','Supermarket','Restaurant','Fast food','Pub & bar','Bakery','Shopping','DIY & hardware','Pharmacy','Fuel','EV charging','Gym','Bank','Parking','Other'];
+
+// Known UK chains → category (checked first, no API call needed)
+const CHAINS = {
+  'Coffee': ['costa','starbucks','caffe nero','cafe nero','nero','pret','black sheep coffee','coffee#1','coffee 1','esquires','muffin break'],
+  'Supermarket': ['sainsburys','tesco','asda','morrisons','aldi','lidl','waitrose','co op','coop','m&s food','marks & spencer','marks and spencer','iceland','farmfoods','spar','budgens','ocado','one stop','nisa','londis','costcutter','booths','costco'],
+  'Fast food': ['mcdonalds','kfc','burger king','subway','five guys','popeyes','taco bell','dominos','pizza hut','papa johns','wendys','leon','chopstix'],
+  'Restaurant': ['nandos','wagamama','zizzi','pizza express','prezzo','frankie & bennys','toby carvery','harvester','beefeater','bella italia','miller & carter','las iguanas','wildwood','tgi fridays','côte','cote'],
+  'Pub & bar': ['wetherspoon','wetherspoons','spoons','greene king','brewers fayre','all bar one','slug and lettuce','be at one'],
+  'Bakery': ['greggs','birds bakery','cooplands','warrens bakery','gails'],
+  'Shopping': ['argos','primark','next','boots home','john lewis','tk maxx','home bargains','b&m','the range','currys','dunelm','ikea','wilko','poundland','sports direct','jd sports','matalan','h&m','zara','hobbycraft','pets at home','smyths','waterstones','whsmith','the works'],
+  'DIY & hardware': ['b&q','screwfix','wickes','toolstation','homebase','travis perkins','jewson','halfords'],
+  'Pharmacy': ['boots','superdrug','lloyds pharmacy','well pharmacy','rowlands'],
+  'Fuel': ['shell','bp','esso','texaco','jet','gulf','murco','applegreen','moto','welcome break','roadchef'],
+  'EV charging': ['supercharger','tesla supercharger','ionity','gridserve','instavolt','osprey','pod point','bp pulse','shell recharge','mfg ev','fastned','ev charger','ev charging'],
+  'Gym': ['puregym','pure gym','the gym','david lloyd','nuffield','virgin active','anytime fitness','snap fitness','jd gym','bannatyne','better gym','gym'],
+  'Bank': ['barclays','natwest','hsbc','lloyds','santander','halifax','nationwide','tsb','metro bank','virgin money','post office'],
+  'Parking': ['ncp','car park','parking','apcoa','q park','euro car parks']
+};
+// Google place type → category
+const TYPES = [
+  [/coffee_shop|cafe|tea_house/, 'Coffee'],
+  [/supermarket|grocery_store|convenience_store|food_store|warehouse_store/, 'Supermarket'],
+  [/fast_food|hamburger|sandwich_shop|pizza_delivery/, 'Fast food'],
+  [/bakery|confectionery|dessert_shop/, 'Bakery'],
+  [/bar$|^bar|pub|wine_bar|night_club/, 'Pub & bar'],
+  [/restaurant|diner|steak_house|meal_takeaway/, 'Restaurant'],
+  [/pharmacy|drugstore|chemist/, 'Pharmacy'],
+  [/electric_vehicle_charging/, 'EV charging'],
+  [/gas_station|fuel/, 'Fuel'],
+  [/hardware_store|home_improvement/, 'DIY & hardware'],
+  [/gym|fitness_center|sports_club/, 'Gym'],
+  [/bank|atm|post_office/, 'Bank'],
+  [/parking/, 'Parking'],
+  [/store|shopping_mall|department_store|market/, 'Shopping']
+];
+
+let places = store.get('places', [{ name: 'Costa', cat: 'Coffee' }, { name: "Sainsbury's", cat: 'Supermarket' }]);
+// Convert the old list (plain names) to named + categorised entries
+places = places.map(p => typeof p === 'string' ? { name: p, cat: guessLocal(p) || 'Other' } : p);
+store.set('places', places);
+let customCats = store.get('cats', []);
+let filter = store.get('filter', []);
 let apiKey = store.get('key', '');
 let units = store.get('units', 'mi');
 let radius = store.get('radius', 15000);
@@ -106,22 +178,116 @@ $('units').value = units;
 $('radius').value = String(radius);
 if (!apiKey) $('settings').open = true;
 
+function guessLocal(name){
+  const n = ' ' + norm(name) + ' ';
+  let best = null, len = 0;
+  for (const [cat, list] of Object.entries(CHAINS))
+    for (const w of list) { const k = ' ' + norm(w) + ' '; if (n.includes(k) && k.length > len) { best = cat; len = k.length; } }
+  return best;
+}
+function catFromTypes(types){
+  for (const t of types) for (const [re, cat] of TYPES) if (re.test(t)) return cat;
+  return null;
+}
+function allCats(){
+  const used = places.map(p => p.cat);
+  return [...new Set([...BASE_CATS.filter(c => c !== 'Other'), ...customCats, ...used.filter(c => c !== 'Other'), 'Other'])];
+}
+function catOptions(sel){
+  return allCats().map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('') + '<option value="__new">New category…</option>';
+}
+function save(){ store.set('places', places); store.set('cats', customCats); store.set('filter', filter); }
+
 function renderList(){
   $('list').innerHTML = places.map((p, i) =>
-    `<li><span>${esc(p)}</span><button type="button" data-i="${i}" aria-label="Remove ${esc(p)}">Remove</button></li>`).join('');
+    `<li><span class="pn">${esc(p.name)}</span><select data-i="${i}" aria-label="Category for ${esc(p.name)}">${catOptions(p.cat)}</select><button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
 }
-renderList();
+function renderChips(){
+  const cats = allCats().filter(c => places.some(p => p.cat === c));
+  filter = filter.filter(c => cats.includes(c));
+  const count = c => places.filter(p => p.cat === c).length;
+  $('chips').innerHTML = `<button type="button" class="chip" data-c="" aria-pressed="${!filter.length}">All<span class="n">${places.length}</span></button>` +
+    cats.map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${filter.includes(c)}">${esc(c)}<span class="n">${count(c)}</span></button>`).join('');
+}
+function renderAll(){ renderList(); renderChips(); if (lastResults) renderBoard(lastResults); }
+const shown = () => filter.length ? places.filter(p => filter.includes(p.cat)) : places;
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = b.dataset.c;
+  if (!c) filter = [];
+  else filter = filter.includes(c) ? filter.filter(x => x !== c) : [...filter, c];
+  save(); renderChips(); if (lastResults) renderBoard(lastResults);
+});
 
 $('list').addEventListener('click', e => {
-  const b = e.target.closest('button[data-i]'); if (!b) return;
-  places.splice(Number(b.dataset.i), 1); store.set('places', places); renderList();
+  const b = e.target.closest('.rm'); if (!b) return;
+  places.splice(Number(b.dataset.i), 1); save(); renderAll();
 });
-$('addForm').addEventListener('submit', e => {
+$('list').addEventListener('change', e => {
+  const s = e.target.closest('select[data-i]'); if (!s) return;
+  const p = places[Number(s.dataset.i)];
+  if (s.value === '__new') {
+    openConfirm(p.name, p.cat, 'Type a name for the new category.', Number(s.dataset.i));
+    $('cCat').value = '__new'; $('newCatRow').hidden = false; $('newCat').focus();
+    s.value = p.cat; return;
+  }
+  p.cat = s.value; save(); renderAll();
+});
+
+// Add → guess category → ask to check
+let pending = null; // { name, index (when editing) }
+function openConfirm(name, cat, why, index){
+  pending = { name, index };
+  $('cName').textContent = name;
+  $('cCat').innerHTML = catOptions(cat);
+  $('cCat').value = cat;
+  $('newCatRow').hidden = true; $('newCat').value = '';
+  $('cWhy').textContent = why;
+  $('cOk').textContent = index == null ? 'Yes, add it' : 'Save';
+  $('confirm').hidden = false;
+  $('cCat').focus();
+}
+function closeConfirm(){ $('confirm').hidden = true; pending = null; }
+$('cCat').addEventListener('change', () => { $('newCatRow').hidden = $('cCat').value !== '__new'; if (!$('newCatRow').hidden) $('newCat').focus(); });
+$('cCancel').addEventListener('click', () => { closeConfirm(); $('newName').focus(); });
+$('cOk').addEventListener('click', () => {
+  if (!pending) return;
+  let cat = $('cCat').value;
+  if (cat === '__new') {
+    cat = $('newCat').value.trim().replace(/\s+/g, ' ');
+    if (!cat) { $('newCat').focus(); return; }
+    const existing = allCats().find(c => c.toLowerCase() === cat.toLowerCase());
+    if (existing) cat = existing; else customCats.push(cat);
+  }
+  if (pending.index != null) places[pending.index].cat = cat;
+  else places.push({ name: pending.name, cat });
+  save(); closeConfirm(); renderAll(); $('newName').focus();
+});
+
+$('addForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('newName').value.trim(); if (!v) return;
-  if (!places.some(p => p.toLowerCase() === v.toLowerCase())) { places.push(v); store.set('places', places); renderList(); }
-  $('newName').value = ''; $('newName').focus();
+  const name = $('newName').value.trim().replace(/\s+/g, ' '); if (!name) return;
+  if (places.some(p => p.name.toLowerCase() === name.toLowerCase())) { setStatus(name + ' is already in your list.'); return; }
+  $('newName').value = '';
+  const local = guessLocal(name);
+  if (local) { openConfirm(name, local, 'Guessed from the name.'); return; }
+  if (!apiKey) { openConfirm(name, 'Other', 'No guess — add your API key in Settings to let Google suggest one.'); return; }
+  setStatus('Asking Google what ' + name + ' is…');
+  try {
+    await loadMaps();
+    const { Place } = await google.maps.importLibrary('places');
+    const { places: res } = await Place.searchByText({ textQuery: name, fields: ['displayName', 'primaryType', 'types'], maxResultCount: 1, region: 'gb' });
+    const r = res && res[0];
+    const cat = r ? catFromTypes([r.primaryType, ...(r.types || [])].filter(Boolean)) : null;
+    setStatus('');
+    openConfirm(name, cat || 'Other', cat ? 'Suggested by Google from "' + (r.displayName || name) + '".' : 'Google could not suggest one. Please choose.');
+  } catch (err) {
+    setStatus('');
+    openConfirm(name, 'Other', 'Google could not suggest one. Please choose.');
+  }
 });
+
 $('saveKey').addEventListener('click', () => {
   const v = $('key').value.trim();
   if (v !== apiKey && window.google && google.maps) { store.set('key', v); location.reload(); return; }
@@ -190,8 +356,8 @@ async function findNearest(Place, Rank, name, here){
       return { id: p.id, name: p.displayName || name, addr: p.formattedAddress || '', loc, d: metres(here, loc) };
     });
   // Prefer results whose name contains what you typed (skips "Costa Barbers" etc. only if a real match exists)
-  const words = name.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter(Boolean);
-  const match = list.filter(p => { const n = p.name.toLowerCase().replace(/[^a-z0-9 ]/g, ''); return words.every(w => n.includes(w)); });
+  const words = norm(name).split(' ').filter(Boolean);
+  const match = list.filter(p => { const n = norm(p.name); return words.every(w => n.includes(w)); });
   if (match.length) list = match;
   list.sort((a, b) => a.d - b.d);
   return list;
@@ -199,42 +365,49 @@ async function findNearest(Place, Rank, name, here){
 
 let lastResults = null;
 function renderBoard(results){
-  const sorted = [...results].sort((a, b) => (a.hits[0]?.d ?? Infinity) - (b.hits[0]?.d ?? Infinity));
+  const names = new Set(shown().map(p => p.name));
+  const catOf = n => (places.find(p => p.name === n) || {}).cat || '';
+  const vis = results.filter(r => names.has(r.query));
+  const sorted = [...vis].sort((a, b) => (a.hits[0]?.d ?? Infinity) - (b.hits[0]?.d ?? Infinity));
   const best = sorted[0]?.hits[0]?.d;
+  const title = r => `<div class="nm">${esc(r.query)}<span class="cat">${esc(catOf(r.query))}</span></div>`;
   $('board').innerHTML = sorted.map(r => {
-    if (r.error) return `<div class="row"><div class="nm">${esc(r.query)}</div><div class="ds">–</div><div class="ad err">${esc(r.error)}</div></div>`;
+    if (r.error) return `<div class="row">${title(r)}<div class="ds">–</div><div class="ad err">${esc(r.error)}</div></div>`;
     const h = r.hits[0];
-    if (!h) return `<div class="row"><div class="nm">${esc(r.query)}</div><div class="ds">–</div><div class="ad">None found in the search area.</div></div>`;
+    if (!h) return `<div class="row">${title(r)}<div class="ds">–</div><div class="ad">None found in the search area.</div></div>`;
     const dir = 'https://www.google.com/maps/dir/?api=1&destination=' + h.loc.lat + ',' + h.loc.lng + '&destination_place_id=' + encodeURIComponent(h.id);
     const more = r.hits.slice(1, 3).map(x => fmt(x.d));
-    return `<div class="row"><div class="nm">${esc(r.query)}</div><div class="ds${h.d === best ? ' near' : ''}">${fmt(h.d)}</div>
+    return `<div class="row">${title(r)}<div class="ds${h.d === best ? ' near' : ''}">${fmt(h.d)}</div>
       <div class="ad">${esc(h.name)} · ${esc(h.addr)} · <a href="${esc(dir)}" target="_blank" rel="noopener">Directions</a></div>
       ${more.length ? `<div class="more">Next nearest: ${esc(more.join(', '))}</div>` : ''}</div>`;
   }).join('');
 }
 
 $('go').addEventListener('click', async () => {
-  if (!places.length) { setStatus('Add a place first.'); return; }
+  const list = shown();
+  if (!list.length) { setStatus(places.length ? 'No places in the chosen categories.' : 'Add a place first.'); return; }
   if (!apiKey) { setStatus('Add your Google Maps API key in Settings first.'); $('settings').open = true; return; }
   $('go').disabled = true;
   try {
     setStatus('Finding your location…');
     const [here] = await Promise.all([getPosition(), loadMaps()]);
     const { Place, SearchByTextRankPreference } = await google.maps.importLibrary('places');
-    setStatus('Searching Google for ' + places.length + ' place' + (places.length > 1 ? 's' : '') + '…');
-    const results = await Promise.all(places.map(async q => {
-      try { return { query: q, hits: await findNearest(Place, SearchByTextRankPreference, q, here) }; }
-      catch (e) { return { query: q, hits: [], error: 'Search failed: ' + (e.message || e) }; }
+    setStatus('Searching Google for ' + list.length + ' place' + (list.length > 1 ? 's' : '') + '…');
+    const results = await Promise.all(list.map(async p => {
+      try { return { query: p.name, hits: await findNearest(Place, SearchByTextRankPreference, p.name, here) }; }
+      catch (e) { return { query: p.name, hits: [], error: 'Search failed: ' + (e.message || e) }; }
     }));
     lastResults = results;
     renderBoard(results);
-    setStatus('Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '.');
+    setStatus('Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + (filter.length ? ' · showing ' + filter.join(', ') : '') + '.');
   } catch (e) {
     setStatus(e.message || String(e));
   } finally {
     $('go').disabled = false;
   }
 });
+
+renderAll();
 }
 </script>
 </body>
