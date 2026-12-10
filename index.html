@@ -63,18 +63,24 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 
 <style>
 .list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,10em) auto;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 8px;padding:8px 6px 8px 14px;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}.list li .pn{font-weight:600;overflow-wrap:anywhere}
-.list li select{min-height:40px;font-size:15px;padding:0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tag{font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.list li .ed{border:0;background:none;color:var(--sign);min-width:44px;padding:0 8px;font-weight:600}
+:root[data-theme=dark] .list li .ed{color:#8db4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .list li .ed{color:#8db4ff}}
 .list li .rm{border:0;background:none;color:var(--bad);min-width:44px;padding:0 8px}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 10px}
+.ck label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.ck label:has(input:checked){border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign);font-weight:600}
+.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--sign);flex:none}
 .list:empty::after{content:"No places yet. Add one below.";display:block;padding:14px;color:var(--mute)}
 .add{display:flex;gap:8px;margin-top:10px}.add button{background:var(--sign);color:#fff;border:0;flex:none}
 .confirm{background:var(--soft);border:2px solid var(--sign);border-radius:12px;padding:14px;margin-top:10px}
 .confirm[hidden]{display:none}
 .confirm p{margin:0 0 8px}.confirm .why{font-size:13px;color:var(--mute);margin:6px 0 10px}
 .confirm .btns{display:flex;gap:8px}.confirm .ok{background:var(--sign);color:#fff;border:0;flex:1}
-#newCatRow[hidden]{display:none}
-@media(max-width:420px){.list li{grid-template-columns:minmax(0,1fr) auto;padding-block:10px}.list li select{grid-column:1;grid-row:2}.list li .rm{grid-row:1/3;grid-column:2}}
 </style>
 <h2>My places</h2>
 <ul class="list" id="list"></ul>
@@ -83,10 +89,10 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
   <button type="submit">Add</button>
 </form>
 <div class="confirm" id="confirm" hidden>
-  <p>Is this the right category for <strong id="cName"></strong>?</p>
-  <select id="cCat" aria-label="Category"></select>
-  <div id="newCatRow" style="margin-top:8px" hidden><input id="newCat" placeholder="New category name" autocomplete="off" aria-label="New category name"></div>
+  <p id="cQ">Are these the right categories for <strong id="cName"></strong>?</p>
   <p class="why" id="cWhy"></p>
+  <div class="ck" id="cCats" role="group" aria-label="Categories"></div>
+  <input id="newCat" placeholder="Add a new category (optional)" autocomplete="off" aria-label="New category name" style="margin-bottom:10px">
   <div class="btns"><button type="button" class="ok" id="cOk">Yes, add it</button><button type="button" id="cCancel">Cancel</button></div>
 </div>
 
@@ -163,9 +169,13 @@ const TYPES = [
   [/store|shopping_mall|department_store|market/, 'Shopping']
 ];
 
-let places = store.get('places', [{ name: 'Costa', cat: 'Coffee' }, { name: "Sainsbury's", cat: 'Supermarket' }]);
-// Convert the old list (plain names) to named + categorised entries
-places = places.map(p => typeof p === 'string' ? { name: p, cat: guessLocal(p) || 'Other' } : p);
+let places = store.get('places', [{ name: 'Costa', cats: ['Coffee'] }, { name: "Sainsbury's", cats: ['Supermarket'] }]);
+// Convert older saved lists (plain names, or one category each) to a list of categories per place
+places = places.map(p => {
+  if (typeof p === 'string') return { name: p, cats: [guessLocal(p) || 'Other'] };
+  const cats = Array.isArray(p.cats) && p.cats.length ? p.cats : [p.cat || 'Other'];
+  return { name: p.name, cats };
+});
 store.set('places', places);
 let customCats = store.get('cats', []);
 let filter = store.get('filter', []);
@@ -185,32 +195,33 @@ function guessLocal(name){
     for (const w of list) { const k = ' ' + norm(w) + ' '; if (n.includes(k) && k.length > len) { best = cat; len = k.length; } }
   return best;
 }
-function catFromTypes(types){
-  for (const t of types) for (const [re, cat] of TYPES) if (re.test(t)) return cat;
-  return null;
+// All categories that match a Google place's types, main type first
+function catsFromTypes(types){
+  const out = [];
+  for (const t of types) for (const [re, cat] of TYPES) if (re.test(t) && !out.includes(cat)) { out.push(cat); break; }
+  return out;
 }
 function allCats(){
-  const used = places.map(p => p.cat);
+  const used = places.flatMap(p => p.cats);
   return [...new Set([...BASE_CATS.filter(c => c !== 'Other'), ...customCats, ...used.filter(c => c !== 'Other'), 'Other'])];
-}
-function catOptions(sel){
-  return allCats().map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('') + '<option value="__new">New category…</option>';
 }
 function save(){ store.set('places', places); store.set('cats', customCats); store.set('filter', filter); }
 
 function renderList(){
   $('list').innerHTML = places.map((p, i) =>
-    `<li><span class="pn">${esc(p.name)}</span><select data-i="${i}" aria-label="Category for ${esc(p.name)}">${catOptions(p.cat)}</select><button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
+    `<li><div><div class="pn">${esc(p.name)}</div><div class="tags">${p.cats.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>` +
+    `<button type="button" class="ed" data-i="${i}" aria-label="Change categories for ${esc(p.name)}">Edit</button>` +
+    `<button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
 }
 function renderChips(){
-  const cats = allCats().filter(c => places.some(p => p.cat === c));
+  const cats = allCats().filter(c => places.some(p => p.cats.includes(c)));
   filter = filter.filter(c => cats.includes(c));
-  const count = c => places.filter(p => p.cat === c).length;
+  const count = c => places.filter(p => p.cats.includes(c)).length;
   $('chips').innerHTML = `<button type="button" class="chip" data-c="" aria-pressed="${!filter.length}">All<span class="n">${places.length}</span></button>` +
     cats.map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${filter.includes(c)}">${esc(c)}<span class="n">${count(c)}</span></button>`).join('');
 }
 function renderAll(){ renderList(); renderChips(); if (lastResults) renderBoard(lastResults); }
-const shown = () => filter.length ? places.filter(p => filter.includes(p.cat)) : places;
+const shown = () => filter.length ? places.filter(p => p.cats.some(c => filter.includes(c))) : places;
 
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -221,47 +232,48 @@ $('chips').addEventListener('click', e => {
 });
 
 $('list').addEventListener('click', e => {
+  const ed = e.target.closest('.ed');
+  if (ed) { const i = Number(ed.dataset.i); openConfirm(places[i].name, places[i].cats, 'Tick every category that fits.', i); return; }
   const b = e.target.closest('.rm'); if (!b) return;
   places.splice(Number(b.dataset.i), 1); save(); renderAll();
 });
-$('list').addEventListener('change', e => {
-  const s = e.target.closest('select[data-i]'); if (!s) return;
-  const p = places[Number(s.dataset.i)];
-  if (s.value === '__new') {
-    openConfirm(p.name, p.cat, 'Type a name for the new category.', Number(s.dataset.i));
-    $('cCat').value = '__new'; $('newCatRow').hidden = false; $('newCat').focus();
-    s.value = p.cat; return;
-  }
-  p.cat = s.value; save(); renderAll();
-});
 
-// Add → guess category → ask to check
+// Add → guess categories → ask to check (also used by Edit)
 let pending = null; // { name, index (when editing) }
-function openConfirm(name, cat, why, index){
+function renderChecks(sel){
+  $('cCats').innerHTML = allCats().map(c =>
+    `<label><input type="checkbox" value="${esc(c)}"${sel.includes(c) ? ' checked' : ''}>${esc(c)}</label>`).join('');
+}
+function openConfirm(name, cats, why, index){
   pending = { name, index };
   $('cName').textContent = name;
-  $('cCat').innerHTML = catOptions(cat);
-  $('cCat').value = cat;
-  $('newCatRow').hidden = true; $('newCat').value = '';
+  $('cQ').firstChild.textContent = index == null ? 'Are these the right categories for ' : 'Categories for ';
+  renderChecks(cats);
+  $('newCat').value = '';
   $('cWhy').textContent = why;
   $('cOk').textContent = index == null ? 'Yes, add it' : 'Save';
   $('confirm').hidden = false;
-  $('cCat').focus();
+  $('confirm').scrollIntoView({ block: 'nearest' });
+  ($('cCats').querySelector('input:checked') || $('cCats').querySelector('input')).focus();
 }
 function closeConfirm(){ $('confirm').hidden = true; pending = null; }
-$('cCat').addEventListener('change', () => { $('newCatRow').hidden = $('cCat').value !== '__new'; if (!$('newCatRow').hidden) $('newCat').focus(); });
 $('cCancel').addEventListener('click', () => { closeConfirm(); $('newName').focus(); });
+$('newCat').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('cOk').click(); } });
 $('cOk').addEventListener('click', () => {
   if (!pending) return;
-  let cat = $('cCat').value;
-  if (cat === '__new') {
-    cat = $('newCat').value.trim().replace(/\s+/g, ' ');
-    if (!cat) { $('newCat').focus(); return; }
-    const existing = allCats().find(c => c.toLowerCase() === cat.toLowerCase());
-    if (existing) cat = existing; else customCats.push(cat);
+  const cats = [...$('cCats').querySelectorAll('input:checked')].map(i => i.value);
+  const extra = $('newCat').value.trim().replace(/\s+/g, ' ');
+  if (extra) {
+    const existing = allCats().find(c => c.toLowerCase() === extra.toLowerCase());
+    const c = existing || extra;
+    if (!existing) customCats.push(c);
+    if (!cats.includes(c)) cats.push(c);
   }
-  if (pending.index != null) places[pending.index].cat = cat;
-  else places.push({ name: pending.name, cat });
+  if (!cats.length) { $('cWhy').textContent = 'Tick at least one category, or add a new one.'; return; }
+  // Keep "Other" only when nothing else is ticked
+  const final = cats.length > 1 ? cats.filter(c => c !== 'Other') : cats;
+  if (pending.index != null) places[pending.index].cats = final;
+  else places.push({ name: pending.name, cats: final });
   save(); closeConfirm(); renderAll(); $('newName').focus();
 });
 
@@ -271,20 +283,20 @@ $('addForm').addEventListener('submit', async e => {
   if (places.some(p => p.name.toLowerCase() === name.toLowerCase())) { setStatus(name + ' is already in your list.'); return; }
   $('newName').value = '';
   const local = guessLocal(name);
-  if (local) { openConfirm(name, local, 'Guessed from the name.'); return; }
-  if (!apiKey) { openConfirm(name, 'Other', 'No guess — add your API key in Settings to let Google suggest one.'); return; }
+  if (local) { openConfirm(name, [local], 'Guessed from the name. Tick more if it fits more than one.'); return; }
+  if (!apiKey) { openConfirm(name, ['Other'], 'No guess — add your API key in Settings to let Google suggest some.'); return; }
   setStatus('Asking Google what ' + name + ' is…');
   try {
     await loadMaps();
     const { Place } = await google.maps.importLibrary('places');
     const { places: res } = await Place.searchByText({ textQuery: name, fields: ['displayName', 'primaryType', 'types'], maxResultCount: 1, region: 'gb' });
     const r = res && res[0];
-    const cat = r ? catFromTypes([r.primaryType, ...(r.types || [])].filter(Boolean)) : null;
+    const cats = r ? catsFromTypes([r.primaryType, ...(r.types || [])].filter(Boolean)).slice(0, 3) : [];
     setStatus('');
-    openConfirm(name, cat || 'Other', cat ? 'Suggested by Google from "' + (r.displayName || name) + '".' : 'Google could not suggest one. Please choose.');
+    openConfirm(name, cats.length ? cats : ['Other'], cats.length ? 'Suggested by Google from "' + (r.displayName || name) + '". Change the ticks if needed.' : 'Google could not suggest any. Please choose.');
   } catch (err) {
     setStatus('');
-    openConfirm(name, 'Other', 'Google could not suggest one. Please choose.');
+    openConfirm(name, ['Other'], 'Google could not suggest any. Please choose.');
   }
 });
 
@@ -366,7 +378,7 @@ async function findNearest(Place, Rank, name, here){
 let lastResults = null;
 function renderBoard(results){
   const names = new Set(shown().map(p => p.name));
-  const catOf = n => (places.find(p => p.name === n) || {}).cat || '';
+  const catOf = n => ((places.find(p => p.name === n) || {}).cats || []).join(' · ');
   const vis = results.filter(r => names.has(r.query));
   const sorted = [...vis].sort((a, b) => (a.hits[0]?.d ?? Infinity) - (b.hits[0]?.d ?? Infinity));
   const best = sorted[0]?.hits[0]?.d;
