@@ -123,6 +123,36 @@ h2{font-size:22px;font-weight:800;margin:54px 0 12px}
 </div>
 
 <style>
+.pick{display:grid;gap:8px;margin:0 0 12px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:start;text-align:left;padding:12px;min-height:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.opt[aria-pressed=true]{border:2px solid var(--sign);background:var(--soft);padding:11px}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
+.opt[aria-pressed=true] .dot{border:6px solid var(--sign)}
+.opt b{font-size:17px;line-height:1.25}.opt .dd{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opt .oa{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.opt .best{grid-column:2/-1;font-size:12px;font-weight:700;color:var(--link)}
+.again{display:flex;gap:8px;margin:0 0 12px}.again[hidden]{display:none}.again button{flex:none;min-height:48px}
+.loading{padding:22px 0;color:var(--mute);display:flex;gap:10px;align-items:center}
+.loading i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--sign);border-radius:50%;animation:sp .8s linear infinite}
+.skip{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:40px;padding:0;margin-top:6px}
+.tag.warn{background:light-dark(#fff3c4,#4a3d0a);color:light-dark(#6b5200,#ffe27a)}
+.tag.ok{background:light-dark(#e2f2e6,#16351f);color:light-dark(#1f6b35,#8fe0a7)}
+.list li .ck2{border:0;background:none;color:var(--link);min-width:44px;padding:0 10px;font-weight:700;font-size:15px}
+</style>
+<div class="confirm" id="verify" role="dialog" aria-modal="true" aria-labelledby="vQ" hidden>
+  <div class="grab"></div>
+  <h3 id="vQ">Is this the right place?</h3>
+  <p class="why" id="vWhy"></p>
+  <div id="vBody"></div>
+  <form class="again" id="vAgain" hidden>
+    <input id="vText" autocomplete="off" aria-label="Search Google for" placeholder="Try a fuller name, e.g. Costa Coffee">
+    <button type="submit">Search</button>
+  </form>
+  <div class="btns" id="vBtns"><button type="button" class="ok" id="vOk">Yes, that's right</button><button type="button" id="vNo">No</button></div>
+  <button type="button" class="skip" id="vSkip">Skip the check</button>
+</div>
+
+<style>
 details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:32px}
 summary{cursor:pointer;font-weight:800;font-size:17px;min-height:28px}
 label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
@@ -202,7 +232,8 @@ let places = store.get('places', [{ name: 'Costa', cats: ['Coffee'] }, { name: "
 places = places.map(p => {
   if (typeof p === 'string') return { name: p, cats: [guessLocal(p) || 'Other'] };
   const cats = Array.isArray(p.cats) && p.cats.length ? p.cats : [p.cat || 'Other'];
-  return { name: p.name, cats };
+  const { cat, ...rest } = p;
+  return { ...rest, cats };
 });
 store.set('places', places);
 let customCats = store.get('cats', []);
@@ -238,8 +269,10 @@ function save(){ store.set('places', places); store.set('cats', customCats); sto
 
 function renderList(){
   $('list').innerHTML = places.map((p, i) =>
-    `<li><div><div class="pn">${esc(p.name)}</div><div class="tags">${sortCats(p.cats).map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>` +
-    `<button type="button" class="ed" data-i="${i}" aria-label="Change categories for ${esc(p.name)}">Edit</button>` +
+    `<li><div><div class="pn">${esc(p.name)}</div><div class="tags">${sortCats(p.cats).map(c => `<span class="tag">${esc(c)}</span>`).join('')}` +
+    (p.checked ? `<span class="tag ok" title="Checked on Google as ${esc(p.brand || p.name)}">✓ ${esc(p.brand || 'Checked')}</span>` : `<span class="tag warn">Not checked</span>`) + `</div></div>` +
+    (p.checked ? `<button type="button" class="ed" data-i="${i}" aria-label="Change categories for ${esc(p.name)}">Edit</button>`
+               : `<button type="button" class="ck2" data-i="${i}" aria-label="Check ${esc(p.name)} on Google">Check</button>`) +
     `<button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
 }
 function renderChips(){
@@ -263,6 +296,8 @@ $('chips').addEventListener('click', e => {
 $('list').addEventListener('click', e => {
   const ed = e.target.closest('.ed');
   if (ed) { const i = Number(ed.dataset.i); openConfirm(places[i].name, places[i].cats, 'Tick every category that fits.', i); return; }
+  const ck = e.target.closest('.ck2');
+  if (ck) { const i = Number(ck.dataset.i); openVerify(places[i].name, i); return; }
   const b = e.target.closest('.rm'); if (!b) return;
   places.splice(Number(b.dataset.i), 1); save(); renderAll();
 });
@@ -273,8 +308,8 @@ function renderChecks(sel){
   $('cCats').innerHTML = allCats().map(c =>
     `<label><input type="checkbox" value="${esc(c)}"${sel.includes(c) ? ' checked' : ''}>${esc(c)}</label>`).join('');
 }
-function openConfirm(name, cats, why, index){
-  pending = { name, index };
+function openConfirm(name, cats, why, index, extra){
+  pending = { name, index, extra: extra || {} };
   $('cName').textContent = name;
   $('cQ').firstChild.textContent = index == null ? 'Are these the right categories for ' : 'Categories for ';
   renderChecks(cats);
@@ -284,9 +319,9 @@ function openConfirm(name, cats, why, index){
   $('confirm').hidden = false; $('veil').hidden = false;
   ($('cCats').querySelector('input:checked') || $('cCats').querySelector('input')).focus({ preventScroll: true });
 }
-function closeConfirm(){ $('confirm').hidden = true; $('veil').hidden = true; pending = null; }
+function closeConfirm(){ $('confirm').hidden = true; $('verify').hidden = true; $('veil').hidden = true; pending = null; vctx = null; }
 $('veil').addEventListener('click', closeConfirm);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && pending) closeConfirm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (pending || vctx)) closeConfirm(); });
 $('cCancel').addEventListener('click', () => { closeConfirm(); $('newName').focus(); });
 $('newCat').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('cOk').click(); } });
 $('cOk').addEventListener('click', () => {
@@ -303,7 +338,7 @@ $('cOk').addEventListener('click', () => {
   // Keep "Other" only when nothing else is ticked
   const final = cats.length > 1 ? cats.filter(c => c !== 'Other') : cats;
   if (pending.index != null) places[pending.index].cats = final;
-  else places.push({ name: pending.name, cats: final });
+  else places.push({ name: pending.name, cats: final, ...pending.extra });
   save(); closeConfirm(); renderAll(); $('newName').focus();
 });
 
@@ -312,22 +347,110 @@ $('addForm').addEventListener('submit', async e => {
   const name = $('newName').value.trim().replace(/\s+/g, ' '); if (!name) return;
   if (places.some(p => p.name.toLowerCase() === name.toLowerCase())) { setStatus(name + ' is already in your list.'); return; }
   $('newName').value = '';
-  const local = guessLocal(name);
-  if (local) { openConfirm(name, [local], 'Guessed from the name. Tick more if it fits more than one.'); return; }
-  if (!apiKey) { openConfirm(name, ['Other'], 'No guess — add your API key in Settings to let Google suggest some.'); return; }
-  setStatus('Asking Google what ' + name + ' is…');
+  if (!apiKey) { askCats(name, null, 'No Google check — add your API key in Settings to check places.'); return; }
+  openVerify(name, null);
+});
+
+// Step 2 of adding: guess categories (from the name, or from the Google match), then ask
+function askCats(name, r, note){
+  const local = guessLocal(name) || (r && guessLocal(r.name));
+  const fromG = r ? catsFromTypes([r.type, ...(r.types || [])].filter(Boolean)).slice(0, 3) : [];
+  const cats = local ? [local] : fromG.length ? fromG : ['Other'];
+  const why = (note ? note + ' ' : '') + (local ? 'Categories guessed from the name.' : fromG.length ? 'Categories suggested by Google.' : 'Please choose categories.');
+  const extra = r ? { query: vctxQuery || name, type: r.type || '', brand: r.name, checked: true } : {};
+  $('verify').hidden = true; vctx = null;
+  openConfirm(name, cats, why, null, extra);
+}
+
+// Step 1 of adding: find the place on Google and ask the user to confirm the closest match
+let vctx = null, vctxQuery = '', lastHere = null;
+async function openVerify(name, index){
+  vctx = { name, index, results: [], sel: 0 };
+  vctxQuery = name;
+  $('vText').value = name;
+  $('veil').hidden = false; $('verify').hidden = false; $('confirm').hidden = true;
+  await runVerify(name);
+}
+async function runVerify(q){
+  const ctx = vctx; if (!ctx) return;
+  vctxQuery = q;
+  $('vQ').textContent = 'Is this the right place?';
+  $('vWhy').textContent = '';
+  $('vBody').innerHTML = '<div class="loading"><i></i>Looking for "' + esc(q) + '" on Google…</div>';
+  $('vBtns').hidden = true; $('vAgain').hidden = true;
   try {
-    await loadMaps();
-    const { Place } = await google.maps.importLibrary('places');
-    const { places: res } = await Place.searchByText({ textQuery: name, fields: ['displayName', 'primaryType', 'types'], maxResultCount: 1, region: 'gb' });
-    const r = res && res[0];
-    const cats = r ? catsFromTypes([r.primaryType, ...(r.types || [])].filter(Boolean)).slice(0, 3) : [];
-    setStatus('');
-    openConfirm(name, cats.length ? cats : ['Other'], cats.length ? 'Suggested by Google from "' + (r.displayName || name) + '". Change the ticks if needed.' : 'Google could not suggest any. Please choose.');
-  } catch (err) {
-    setStatus('');
-    openConfirm(name, ['Other'], 'Google could not suggest any. Please choose.');
+    const [here] = await Promise.all([getPosition().catch(() => null), loadMaps()]);
+    if (here) lastHere = here;
+    const { Place, SearchByTextRankPreference } = await google.maps.importLibrary('places');
+    const req = { textQuery: q, fields: ['id', 'displayName', 'formattedAddress', 'location', 'primaryType', 'types', 'businessStatus'], maxResultCount: 8, region: 'gb' };
+    if (here) req.locationBias = { center: here, radius: Math.min(radius, 50000) };
+    let res;
+    try { res = await Place.searchByText(here ? { ...req, rankPreference: SearchByTextRankPreference.DISTANCE } : req); }
+    catch (e) { res = await Place.searchByText(req); }
+    if (vctx !== ctx) return;
+    const words = norm(q).split(' ').filter(Boolean);
+    let list = (res.places || []).filter(p => p.location && p.businessStatus !== 'CLOSED_PERMANENTLY').map(p => {
+      const loc = { lat: p.location.lat(), lng: p.location.lng() };
+      const nm = p.displayName || q;
+      return { id: p.id, name: nm, addr: p.formattedAddress || '', type: p.primaryType || '', types: p.types || [], d: here ? metres(here, loc) : null, hit: words.every(w => norm(nm).includes(w)) };
+    });
+    // Names that contain what you typed come first, then nearest first
+    list.sort((a, b) => (b.hit - a.hit) || ((a.d ?? 0) - (b.d ?? 0)));
+    list = list.slice(0, 4);
+    ctx.results = list; ctx.sel = 0;
+    if (!list.length) {
+      $('vQ').textContent = 'Google found nothing for "' + q + '"';
+      $('vWhy').textContent = 'Check the spelling, or try the full company name.';
+      $('vBody').innerHTML = '';
+      $('vAgain').hidden = false; $('vText').focus();
+      return;
+    }
+    $('vWhy').textContent = here ? 'This is the closest match to where you are now. Tap another one if it is better.' : 'Your location is not available, so these are not sorted by distance.';
+    renderPick();
+    $('vBtns').hidden = false;
+    $('vOk').focus({ preventScroll: true });
+  } catch (e) {
+    if (vctx !== ctx) return;
+    $('vQ').textContent = 'Could not check with Google';
+    $('vWhy').textContent = e.message || String(e);
+    $('vBody').innerHTML = '';
+    $('vAgain').hidden = false;
   }
+}
+function renderPick(){
+  const c = vctx;
+  $('vBody').innerHTML = '<div class="pick" role="radiogroup" aria-label="Matches">' + c.results.map((r, i) =>
+    `<button type="button" class="opt" role="radio" data-i="${i}" aria-pressed="${i === c.sel}" aria-checked="${i === c.sel}"><span class="dot"></span><b>${esc(r.name)}</b><span class="dd">${r.d != null ? fmt(r.d) : ''}</span>` +
+    `<span class="oa">${esc(r.addr)}</span>${i === 0 ? '<span class="best">Closest match</span>' : ''}</button>`).join('') + '</div>';
+}
+$('vBody').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b || !vctx) return;
+  vctx.sel = Number(b.dataset.i); renderPick();
+});
+$('vOk').addEventListener('click', () => {
+  if (!vctx || !vctx.results.length) return;
+  const r = vctx.results[vctx.sel];
+  if (vctx.index != null) {
+    Object.assign(places[vctx.index], { query: vctxQuery, type: r.type, brand: r.name, checked: true });
+    save(); closeConfirm(); renderAll(); setStatus("Checked: " + r.name + ".");
+    return;
+  }
+  askCats(vctx.name, r, 'Checked: ' + r.name + '.');
+});
+$('vNo').addEventListener('click', () => {
+  $('vQ').textContent = 'Search again';
+  $('vWhy').textContent = 'Type a fuller or different name, then tap Search.';
+  $('vBody').innerHTML = ''; $('vBtns').hidden = true;
+  $('vAgain').hidden = false; $('vText').select(); $('vText').focus();
+});
+$('vAgain').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('vText').value.trim().replace(/\s+/g, ' '); if (q) runVerify(q);
+});
+$('vSkip').addEventListener('click', () => {
+  if (!vctx) return;
+  if (vctx.index != null) { closeConfirm(); return; }
+  askCats(vctx.name, null, 'Not checked with Google.');
 });
 
 $('saveKey').addEventListener('click', () => {
@@ -380,10 +503,11 @@ function fmt(m){
   return mi < 0.1 ? Math.round(m * 1.09361) + ' yd' : mi.toFixed(mi < 10 ? 1 : 0) + ' mi';
 }
 
-async function findNearest(Place, Rank, name, here){
+async function findNearest(Place, Rank, place, here){
+  const name = place.query || place.name;
   const req = {
     textQuery: name,
-    fields: ['id', 'displayName', 'location', 'formattedAddress', 'businessStatus'],
+    fields: ['id', 'displayName', 'location', 'formattedAddress', 'businessStatus', 'primaryType'],
     locationBias: { center: here, radius: Math.min(radius, 50000) },
     maxResultCount: 10,
     region: 'gb'
@@ -395,12 +519,14 @@ async function findNearest(Place, Rank, name, here){
     .filter(p => p.location && p.businessStatus !== 'CLOSED_PERMANENTLY')
     .map(p => {
       const loc = { lat: p.location.lat(), lng: p.location.lng() };
-      return { id: p.id, name: p.displayName || name, addr: p.formattedAddress || '', loc, d: metres(here, loc) };
+      return { id: p.id, name: p.displayName || name, addr: p.formattedAddress || '', type: p.primaryType || '', loc, d: metres(here, loc) };
     });
-  // Prefer results whose name contains what you typed (skips "Costa Barbers" etc. only if a real match exists)
+  // Prefer results whose name contains what you searched for (skips "Costa Barbers" etc. only if a real match exists)
   const words = norm(name).split(' ').filter(Boolean);
   const match = list.filter(p => { const n = norm(p.name); return words.every(w => n.includes(w)); });
   if (match.length) list = match;
+  // For a checked place, also prefer the same kind of business as the one you confirmed
+  if (place.type) { const same = list.filter(p => p.type === place.type); if (same.length) list = same; }
   list.sort((a, b) => a.d - b.d);
   return list;
 }
@@ -439,7 +565,7 @@ $('go').addEventListener('click', async () => {
     const { Place, SearchByTextRankPreference } = await google.maps.importLibrary('places');
     setStatus('Searching Google for ' + list.length + ' place' + (list.length > 1 ? 's' : '') + '…');
     const results = await Promise.all(list.map(async p => {
-      try { return { query: p.name, hits: await findNearest(Place, SearchByTextRankPreference, p.name, here) }; }
+      try { return { query: p.name, hits: await findNearest(Place, SearchByTextRankPreference, p, here) }; }
       catch (e) { return { query: p.name, hits: [], error: 'Search failed: ' + (e.message || e) }; }
     }));
     lastResults = results;
