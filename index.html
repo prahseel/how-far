@@ -81,6 +81,12 @@ main{padding-bottom:60px}
 .hr.tight .pill{background:var(--acc);color:#10213d}
 .hr.late .pill{background:#d7443a;color:#fff}
 .hr.closed .pill{background:rgba(255,255,255,.2);color:#fff}
+.alt{grid-column:2/-1;margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px}
+.alt.none{font-size:15px;font-weight:600}
+.altt{font-size:12px;font-weight:700;text-transform:none;opacity:.8}
+.altn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:17px}
+.altd{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.aa{font-size:13px;opacity:.85;margin-top:4px}.aa a{color:#fff;font-weight:700}
 .hr.unk .pill{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
 .hint{padding:26px 20px;text-align:center;font-size:16px;opacity:.9}
 .hint b{color:var(--acc)}
@@ -602,6 +608,11 @@ function verdict(periods, now, driveMin, needMin){
   return { cls: 'closed', txt: 'Closed now' + (next ? ' · opens ' + dayLabel(next[0], now) + hhmm(next[0]) : '') };
 }
 
+function isOpenAt(periods, now, driveMin, needMin){
+  const v = verdict(periods, now, Math.ceil(driveMin), needMin);
+  return v.cls === 'ok' || v.cls === 'tight';
+}
+
 // ---- Drive times (Google Route Matrix, with a rough estimate if that is not available) ----
 async function driveTimes(here, dests){
   const out = dests.map(() => null);
@@ -653,9 +664,27 @@ function renderBoard(results){
     const big = dv ? (dv.guess ? '~' : '') + mins(dv.min) : fmt(h.d);
     const sub = dv ? (dv.guess ? 'About ' + mins(dv.min) + ' drive (estimate) · ' + fmt(h.d) + ' away' : mins(dv.min) + ' drive · ' + fmt(dv.m) + ' by road') : fmt(h.d) + ' away';
     const v = verdict(h.hours, now, dv ? Math.ceil(dv.min) : null, need);
+    let alt = '';
+    if (v.cls === 'late' || v.cls === 'closed') {
+      if (!r.cands) alt = `<div class="alt none">Tap <b>Check distances</b> again to look for an open ${esc(r.query)}.</div>`;
+      else {
+        const ok = r.cands.filter(c => c.drive && isOpenAt(c.hit.hours, now, c.drive.min, need)).sort((a, b) => a.drive.min - b.drive.min)[0];
+        if (ok) {
+          const av = verdict(ok.hit.hours, now, Math.ceil(ok.drive.min), need);
+          const adir = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + ok.hit.loc.lat + ',' + ok.hit.loc.lng + '&destination_place_id=' + encodeURIComponent(ok.hit.id);
+          alt = `<div class="alt"><div class="altt">Nearest open ${esc(r.query)}</div>
+            <div class="altn"><b>${esc(ok.hit.name)}</b><span class="altd">${esc((ok.drive.guess ? '~' : '') + mins(ok.drive.min))}</span></div>
+            <div class="hr ${av.cls}" style="margin-top:4px"><span class="pill">${esc(av.txt)}</span></div>
+            <div class="aa">${esc(ok.hit.addr)} · ${esc(fmt(ok.hit.d))} away · <a href="${esc(adir)}" target="_blank" rel="noopener">Directions</a></div></div>`;
+        } else {
+          alt = `<div class="alt none">No ${esc(r.query)} nearby is open when you could get there.</div>`;
+        }
+      }
+    }
     return `<div class="row${i === 0 ? ' first' : ''}">${head(r, esc(big), i === 0)}
       <div class="dv">${esc(sub)}</div>
       <div class="hr ${v.cls}"><span class="pill">${esc(v.txt)}</span>${v.sub ? `<span class="hs">${esc(v.sub)}</span>` : ''}</div>
+      ${alt}
       <div class="ad">${esc(h.name)} · ${esc(h.addr)} · <a href="${esc(dir)}" target="_blank" rel="noopener">Directions</a></div>
       ${more.length ? `<div class="more">Next nearest: ${esc(more.join(', '))}</div>` : ''}</div>`;
   }).join('');
@@ -678,6 +707,23 @@ $('go').addEventListener('click', async () => {
     setStatus('Working out drive times…');
     const dt = await driveTimes(here, results.map(r => r.hits[0] ? r.hits[0].loc : null));
     results.forEach((r, i) => { r.drive = dt.times[i]; });
+    // For each place whose nearest branch is closed when you arrive, look at the other branches
+    const now = weekMin(new Date()), need = Number(store.get('need', 10));
+    const want = [];
+    results.forEach(r => {
+      const h = r.hits[0]; if (!h) return;
+      const v = verdict(h.hours, now, r.drive ? Math.ceil(r.drive.min) : null, need);
+      if (v.cls !== 'late' && v.cls !== 'closed') return;
+      // Pre-filter with a rough drive estimate, then get real drive times for the best 3
+      const est = x => metres(here, x.loc) * 1.35 / 1609.344 / 25 * 60 + 2;
+      r.cands = r.hits.slice(1).filter(x => x.hours && isOpenAt(x.hours, now, est(x), need)).slice(0, 3).map(hit => ({ hit, drive: null }));
+      r.cands.forEach(c => want.push(c));
+    });
+    if (want.length) {
+      setStatus('Looking for open branches…');
+      const dt2 = await driveTimes(here, want.map(c => c.hit.loc));
+      want.forEach((c, i) => { c.drive = dt2.times[i]; });
+    }
     lastResults = results; lastTime = new Date();
     renderBoard(results);
     setStatus('Updated ' + lastTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) +
