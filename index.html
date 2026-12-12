@@ -4,128 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How far</title>
-<meta name="theme-color" content="#1d4f91">
+<meta name="theme-color" content="#C884A8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: plain, quick, a tool used standing in a car park
-   IDEA: a UK road direction sign — place names, arrows, distances
-   PICTURE: the results board, a white-bordered blue sign that fills the width
-   COLOUR and TYPE: sign blue field, white, one road-marking yellow; Overpass (highway lettering)
-   LAYOUT: blue band with title, filters and button; sign board; places list; settings */
-:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0b111c);--card:light-dark(#fff,#151e2e);--ink:light-dark(#0f1722,#e8edf5);--mute:light-dark(#5a6576,#98a5b8);--line:light-dark(#dbe2ec,#243048);--soft:light-dark(#e7eef8,#1d2a42);--link:light-dark(#1d4f91,#8db4ff);--sign:#1d4f91;--sign2:#16407a;--acc:#ffd200;--bad:light-dark(#c0392b,#ff8a7a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: loud, cheeky, fast — a sticker-covered dashboard
+   IDEA: chunky cut-out cards with hard shadows, like stickers on a pink board
+   PICTURE: the results cards: giant drive minutes, name, one bold status sticker
+   COLOUR and TYPE: dusty pink ground, black ink, lime / periwinkle / olive stickers; Archivo Black + Archivo
+   LAYOUT: header, black CHECK NOW, filter pills, cards, my places, settings */
+:root{color-scheme:light;--bg:#C884A8;--ink:#111111;--card:#ffffff;--lime:#c6ff3d;--peri:#859CE3;--olive:#C2D439;--yel:#ffd400;--mute:#444444;--bad:#c4271c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px}
-button,input{font:inherit;font-size:16px}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%;font:inherit;font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+.blk{font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-weight:400}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;border-radius:14px;border:3px solid var(--ink);background:var(--card);padding:0 14px;cursor:pointer;font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--card);outline-offset:3px}
+input,select{min-height:50px;border-radius:14px;border:3px solid var(--ink);background:var(--card);padding:0 14px;width:100%;font-weight:600}
+a{color:var(--ink)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--sign);color:#fff;padding:22px 0 26px;background-image:linear-gradient(160deg,#2160a8 0%,var(--sign) 45%,var(--sign2) 100%)}
-.hd{display:flex;align-items:center;gap:14px}
-.hd svg{flex:none;width:52px;height:52px}
-h1{font-size:36px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
-.sub{margin:2px 0 0;font-size:15px;opacity:.85}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chip{min-height:38px;border-radius:999px;padding:0 14px;background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:15px;font-weight:600}
-.chip[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--sign)}
-.chip .n{opacity:.65;font-size:13px;margin-left:5px;font-weight:400}
-.go{width:100%;min-height:60px;margin-top:16px;background:var(--acc);color:#10213d;border:0;border-radius:14px;font-size:19px;font-weight:800;box-shadow:0 4px 0 #c9a500,0 10px 24px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;gap:10px}
-.go:active{transform:translateY(2px);box-shadow:0 2px 0 #c9a500,0 6px 14px rgba(0,0,0,.25)}
-.go:disabled{opacity:.8;cursor:wait}
-.go .spin{width:18px;height:18px;border:3px solid rgba(16,33,61,.25);border-top-color:#10213d;border-radius:50%;animation:sp 0.8s linear infinite;display:none}
-.go:disabled .spin{display:block}
+.top{padding-top:22px;padding-bottom:6px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font-size:58px;line-height:.9;letter-spacing:-.02em}
+.sub{font-weight:700;font-size:14px;margin-top:6px;display:block}
+.logo{flex:none;width:74px;height:74px;transform:rotate(8deg)}
+.go{width:100%;min-height:64px;margin-top:18px;border-radius:16px;background:var(--ink);color:var(--lime);font-size:22px;box-shadow:5px 5px 0 #fff;display:flex;align-items:center;justify-content:center;gap:12px}
+.go:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #fff}
+.go:disabled{cursor:wait;opacity:.9}
+.go .spin{width:20px;height:20px;border:3px solid rgba(198,255,61,.3);border-top-color:var(--lime);border-radius:50%;animation:sp .8s linear infinite;display:none}
+.go:disabled .spin{display:block}.go:disabled .goar{display:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-.status{min-height:22px;font-size:14px;margin-top:10px;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{min-height:38px;border-radius:19px;padding:0 14px;border-width:2.5px;background:transparent;font-size:14px;text-transform:uppercase}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--lime)}
+.chip .n{margin-left:5px;opacity:.7}
+.status{min-height:22px;font-size:14px;font-weight:700;margin-top:12px}
 </style>
-<header class="top">
-  <div class="wrap">
-    <div class="hd">
-      <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" rx="9" fill="#fff"/><rect x="5" y="5" width="42" height="42" rx="6" fill="#1d4f91"/><path d="M14 33 L26 15 L38 33" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 17 V39" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="26" cy="41" r="2.4" fill="#ffd200"/></svg>
-      <div><h1>How far?</h1><p class="sub">The nearest of each of your places, from where you are now.</p></div>
-    </div>
-    <div class="chips" id="chips" aria-label="Filter by category"></div>
-    <button class="go" id="go"><span class="spin" aria-hidden="true"></span><span id="goTxt">Check distances</span></button>
-    <div class="status" id="status" role="status"></div>
+<header class="top wrap">
+  <div class="hd">
+    <div><h1 class="blk">HOW<br>FAR?</h1><span class="sub" id="sub"></span></div>
+    <svg class="logo" viewBox="0 0 74 74" aria-hidden="true"><rect x="3" y="3" width="68" height="68" rx="14" fill="#111"/><path d="M20 52 L37 20 L54 52" fill="none" stroke="#c6ff3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 24 V58" stroke="#c6ff3d" stroke-width="7" stroke-linecap="round"/></svg>
   </div>
+  <button class="go blk" id="go"><span class="spin" aria-hidden="true"></span><span id="goTxt">CHECK NOW</span><svg class="goar" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="chips" id="chips" aria-label="Filter by category"></div>
+  <div class="status" id="status" role="status"></div>
 </header>
 
 <style>
 main{padding-bottom:60px}
-.board{background:var(--sign);color:#fff;border-radius:16px;border:4px solid #fff;box-shadow:0 0 0 2px var(--sign),0 14px 30px rgba(10,30,70,.22);margin-top:-2px;overflow:hidden;position:relative;top:18px}
-.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 12px;padding:14px 16px;border-top:1px solid rgba(255,255,255,.2);align-items:center}
-.row:first-child{border-top:0}
-.row.first{background:rgba(255,255,255,.07)}
-.ar{width:28px;height:28px;align-self:start;margin-top:2px}
-.nm{font-weight:800;font-size:21px;line-height:1.15}
-.cats{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.cat{font-size:12px;font-weight:600;background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;white-space:nowrap}
-.ds{font-weight:800;font-size:26px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
-.ds.near{color:var(--acc)}
-.ad{grid-column:2/-1;font-size:14px;opacity:.85;margin-top:4px}
-.more{grid-column:2/-1;font-size:13px;opacity:.7}
-.ad a{color:#fff;font-weight:700;text-underline-offset:3px}
-.err{color:#ffd9d4}
-.dv{grid-column:2/-1;font-size:15px;font-weight:600;margin-top:4px}
-.hr{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
-.pill{font-size:14px;font-weight:700;border-radius:8px;padding:3px 9px;line-height:1.35}
-.hs{font-size:13px;opacity:.85}
-.hr.ok .pill{background:#1f8a4c;color:#fff}
-.hr.tight .pill{background:var(--acc);color:#10213d}
-.hr.late .pill{background:#d7443a;color:#fff}
-.hr.closed .pill{background:rgba(255,255,255,.2);color:#fff}
-.alt{grid-column:2/-1;margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px}
-.alt.none{font-size:15px;font-weight:600}
-.altt{font-size:12px;font-weight:700;text-transform:none;opacity:.8}
-.altn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:17px}
-.altd{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.aa{font-size:13px;opacity:.85;margin-top:4px}.aa a{color:#fff;font-weight:700}
-.hr.unk .pill{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
-.hint{padding:26px 20px;text-align:center;font-size:16px;opacity:.9}
-.hint b{color:var(--acc)}
-h2{font-size:22px;font-weight:800;margin:54px 0 12px}
+.board{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.res{overflow:hidden}
+.res.tight{background:var(--olive);transform:rotate(-1.2deg)}
+.rb{display:flex;gap:14px;padding:14px;align-items:center}
+.big{width:74px;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center}
+.big b{font-size:46px;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big b.s{font-size:34px}
+.big small{font-weight:800;font-size:12px}
+.info{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.nm{font-size:22px;line-height:1.05;overflow-wrap:anywhere}
+.cats{display:flex;flex-wrap:wrap;gap:4px}
+.cat{font-size:11px;font-weight:800;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:6px;padding:0 6px}
+.pill{align-self:flex-start;font-weight:800;font-size:13px;padding:4px 9px;border-radius:8px;text-transform:uppercase;line-height:1.3}
+.pill.ok{background:var(--lime);border:2px solid var(--ink)}
+.pill.tight{background:var(--ink);color:var(--yel)}
+.pill.late,.pill.closed{background:repeating-linear-gradient(-45deg,#e4e4e4 0 6px,#f4f4f4 6px 12px);color:#333}
+.pill.unk{border:2px dashed var(--ink)}
+.ln{font-size:13px;font-weight:600;color:var(--mute)}
+.res.tight .ln{color:var(--ink);font-weight:700}
+.ln a{color:var(--ink);font-weight:800}
+.err{color:var(--bad);font-weight:700;font-size:14px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--peri);border-top:3px solid var(--ink);text-decoration:none;font-weight:800;font-size:14px;color:var(--ink)}
+.strip b{font-size:18px;white-space:nowrap}
+.strip.none{background:repeating-linear-gradient(-45deg,#e4e4e4 0 6px,#f4f4f4 6px 12px)}
+.more{font-size:12px;font-weight:600;color:var(--mute)}
+.hint{padding:22px 18px;font-weight:700;font-size:16px;text-align:center}
+.hint b{font-family:"Archivo Black",sans-serif;font-weight:400}
+h2{font-size:28px;line-height:1;margin:44px 0 14px}
 </style>
 <main class="wrap">
-<div class="board" id="board" aria-live="polite"><div class="hint">Tap <b>Check distances</b> to see how far away your places are.</div></div>
+<div class="board" id="board" aria-live="polite"><div class="card hint">Tap <b>CHECK NOW</b> to see how far away your places are.</div></div>
 
 <style>
-.list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(20,40,80,.06);border:1px solid var(--line)}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:12px 8px 12px 16px;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}.list li .pn{font-weight:700;font-size:17px;overflow-wrap:anywhere}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.tag{font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:6px;padding:1px 8px;white-space:nowrap}
-.list li .ed,.list li .rm{border:0;background:none;min-width:44px;padding:0 10px;font-weight:700;font-size:15px}
-.list li .ed{color:var(--link)}.list li .rm{color:var(--bad)}
-.list:empty::after{content:"No places yet. Add one below.";display:block;padding:18px;color:var(--mute)}
-.add{display:flex;gap:8px;margin-top:12px}.add button{background:var(--sign);color:#fff;border:0;flex:none;font-weight:700;padding:0 20px;min-height:48px}
+.list{list-style:none;margin:0;padding:0;overflow:hidden}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:12px 8px 12px 16px;border-top:3px solid var(--ink)}
+.list li:first-child{border-top:0}.list li .pn{font-family:"Archivo Black",sans-serif;font-size:18px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:11px;font-weight:800;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:6px;padding:0 6px;white-space:nowrap}
+.tag.ok{background:var(--lime)}.tag.warn{background:var(--yel)}
+.list li .ed,.list li .rm,.list li .ck2{border:0;background:none;min-width:44px;padding:0 8px;font-size:14px;text-transform:uppercase}
+.list li .ck2{text-decoration:underline;text-underline-offset:3px}
+.list li .rm{color:var(--bad)}
+.list:empty::after{content:"No places yet. Add one below.";display:block;padding:18px;font-weight:700}
+.add{display:flex;gap:10px;margin-top:16px}.add button{flex:none;background:var(--ink);color:var(--lime);min-height:50px;padding:0 20px;box-shadow:4px 4px 0 #fff;font-family:"Archivo Black",sans-serif;font-weight:400}
 </style>
-<h2>My places</h2>
-<ul class="list" id="list"></ul>
+<h2 class="blk">MY PLACES</h2>
+<ul class="list card" id="list"></ul>
 <form class="add" id="addForm">
   <input id="newName" placeholder="Add a place, e.g. Costa" autocomplete="off" aria-label="Place name">
-  <button type="submit">Add</button>
+  <button type="submit">ADD</button>
 </form>
 
 <style>
-.veil{position:fixed;inset:0;background:rgba(8,16,30,.5);z-index:10}
+.veil{position:fixed;inset:0;background:rgba(17,17,17,.55);z-index:10}
 .veil[hidden],.confirm[hidden]{display:none}
-.confirm{position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:86vh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);max-width:640px;margin:0 auto;animation:up .2s ease-out}
+.confirm{position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:86vh;overflow-y:auto;background:var(--card);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
-.confirm h3{margin:0;font-size:20px;font-weight:800;line-height:1.2}
-.confirm .why{font-size:14px;color:var(--mute);margin:4px 0 12px}
-.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:0 0 12px}
-.ck label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
-.ck label:has(input:checked){border-color:var(--sign);background:var(--soft);font-weight:700}
-.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--sign);flex:none}
-.confirm .btns{display:flex;gap:8px;margin-top:4px}.confirm .ok{background:var(--sign);color:#fff;border:0;flex:1;font-weight:700;min-height:50px}.confirm #cCancel{min-height:50px}
+.grab{width:44px;height:6px;border-radius:3px;background:var(--ink);margin:0 auto 12px}
+.confirm h3{margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:22px;line-height:1.15}
+.confirm .why{font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 12px}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:0 0 12px}
+.ck label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 10px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+.ck label:has(input:checked){background:var(--lime)}
+.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:#111;flex:none}
+.confirm .btns{display:flex;gap:10px;margin-top:4px}.confirm .ok{background:var(--ink);color:var(--lime);flex:1;min-height:52px;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px}.confirm #cCancel,.confirm #vNo{min-height:52px}
 </style>
 <div class="veil" id="veil" hidden></div>
 <div class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cQ" hidden>
@@ -138,21 +136,18 @@ h2{font-size:22px;font-weight:800;margin:54px 0 12px}
 </div>
 
 <style>
-.pick{display:grid;gap:8px;margin:0 0 12px}
-.opt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:start;text-align:left;padding:12px;min-height:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
-.opt[aria-pressed=true]{border:2px solid var(--sign);background:var(--soft);padding:11px}
-.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
-.opt[aria-pressed=true] .dot{border:6px solid var(--sign)}
-.opt b{font-size:17px;line-height:1.25}.opt .dd{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pick{display:grid;gap:10px;margin:0 0 12px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:start;text-align:left;padding:12px;min-height:0;border-radius:14px;border:2.5px solid var(--ink);background:var(--card);width:100%;font-weight:600}
+.opt[aria-pressed=true]{background:var(--lime);box-shadow:4px 4px 0 var(--ink)}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--ink);margin-top:2px;background:#fff}
+.opt[aria-pressed=true] .dot{border:6px solid var(--ink)}
+.opt b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px;line-height:1.25}.opt .dd{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .opt .oa{grid-column:2/-1;font-size:14px;color:var(--mute)}
-.opt .best{grid-column:2/-1;font-size:12px;font-weight:700;color:var(--link)}
-.again{display:flex;gap:8px;margin:0 0 12px}.again[hidden]{display:none}.again button{flex:none;min-height:48px}
-.loading{padding:22px 0;color:var(--mute);display:flex;gap:10px;align-items:center}
-.loading i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--sign);border-radius:50%;animation:sp .8s linear infinite}
-.skip{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:40px;padding:0;margin-top:6px}
-.tag.warn{background:light-dark(#fff3c4,#4a3d0a);color:light-dark(#6b5200,#ffe27a)}
-.tag.ok{background:light-dark(#e2f2e6,#16351f);color:light-dark(#1f6b35,#8fe0a7)}
-.list li .ck2{border:0;background:none;color:var(--link);min-width:44px;padding:0 10px;font-weight:700;font-size:15px}
+.opt .best{grid-column:2/-1;font-size:12px;font-weight:800;text-transform:uppercase}
+.again{display:flex;gap:8px;margin:0 0 12px}.again[hidden]{display:none}.again button{flex:none;min-height:50px;background:var(--ink);color:var(--lime)}
+.loading{padding:22px 0;font-weight:700;display:flex;gap:10px;align-items:center}
+.loading i{width:20px;height:20px;border:3px solid #ddd;border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}
+.skip{background:none;border:0;font-size:14px;font-weight:700;text-decoration:underline;min-height:40px;padding:0;margin-top:6px}
 </style>
 <div class="confirm" id="verify" role="dialog" aria-modal="true" aria-labelledby="vQ" hidden>
   <div class="grab"></div>
@@ -168,20 +163,20 @@ h2{font-size:22px;font-weight:800;margin:54px 0 12px}
 </div>
 
 <style>
-details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:32px}
-summary{cursor:pointer;font-weight:800;font-size:17px;min-height:28px}
-label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
-.inline{display:flex;gap:8px}.inline button{flex:none;min-height:48px}
-.foot{color:var(--mute);font-size:14px;margin-top:16px}
+details{margin-top:30px;padding:14px 16px}
+summary{cursor:pointer;font-family:"Archivo Black",sans-serif;font-size:18px;min-height:30px}
+label{display:block;font-size:13px;font-weight:800;text-transform:uppercase;margin:16px 0 6px}
+.inline{display:flex;gap:8px}.inline button{flex:none;min-height:50px;background:var(--ink);color:var(--lime)}
+.foot{font-size:14px;font-weight:600;margin-top:18px}
 </style>
-<details id="settings">
-  <summary>Settings</summary>
+<details id="settings" class="card">
+  <summary>SETTINGS</summary>
   <label for="key">Google Maps API key</label>
   <div class="inline">
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
     <button type="button" id="saveKey">Save</button>
   </div>
-  <p class="foot" style="margin-top:6px">Kept only in this browser. Turn on "Maps JavaScript API", "Places API (New)" and "Routes API" for the key.</p>
+  <p class="foot" style="margin-top:8px">Kept only in this browser. Turn on "Maps JavaScript API", "Places API (New)" and "Routes API" for the key.</p>
   <label for="units">Units</label>
   <select id="units"><option value="mi">Miles</option><option value="km">Kilometres</option></select>
   <label for="radius">Search area</label>
@@ -200,7 +195,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
     <option value="45">45 minutes</option>
   </select>
 </details>
-<p class="foot">Drive times use current traffic. Opening times come from Google and can be wrong on bank holidays. Tap Directions for the route.</p>
+<p class="foot">Drive times use current traffic. Opening times come from Google and can be wrong on bank holidays.</p>
 </main>
 
 <script>
@@ -306,7 +301,8 @@ function renderChips(){
   $('chips').innerHTML = `<button type="button" class="chip" data-c="" aria-pressed="${!filter.length}">All<span class="n">${places.length}</span></button>` +
     cats.map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${filter.includes(c)}">${esc(c)}<span class="n">${count(c)}</span></button>`).join('');
 }
-function renderAll(){ renderList(); renderChips(); if (lastResults) renderBoard(lastResults); }
+function updSub(){ const d = lastTime || new Date(); $('sub').textContent = DAYS[d.getDay()] + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' · ' + places.length + ' place' + (places.length === 1 ? '' : 's') + (lastTime ? ' near you' : ''); }
+function renderAll(){ updSub(); renderList(); renderChips(); if (lastResults) renderBoard(lastResults); }
 const shown = () => filter.length ? places.filter(p => p.cats.some(c => filter.includes(c))) : places;
 
 $('chips').addEventListener('click', e => {
@@ -588,26 +584,24 @@ function dayLabel(abs, now){
 }
 // What happens if you set off now and need `driveMin` to get there and `needMin` there
 function verdict(periods, now, driveMin, needMin){
-  if (!periods) return { cls: 'unk', txt: 'Opening times not on Google' };
+  if (!periods) return { cls: 'unk', pill: 'Hours not on Google' };
   const iv = intervals(periods);
-  if (iv === 'always') return { cls: 'ok', txt: 'Open 24 hours' };
+  if (iv === 'always') return { cls: 'ok', pill: 'Open 24 hours' };
   const arrive = now + (driveMin ?? 0);
   const cur = iv.find(([a, b]) => a <= now && now < b);
   const atArr = iv.find(([a, b]) => a <= arrive && arrive < b);
-  const arrTxt = driveMin != null ? ' · you arrive ' + hhmm(arrive) : '';
+  const arr = driveMin != null ? 'arrive ' + hhmm(arrive) : '';
   if (atArr) {
     const spare = atArr[1] - arrive;
-    const closeTxt = 'closes ' + dayLabel(atArr[1], now) + hhmm(atArr[1]);
-    if (spare >= needMin + 15) return { cls: 'ok', txt: (cur ? 'Open' : 'Opens ' + hhmm(atArr[0])) + ' · ' + closeTxt + arrTxt, sub: spare > 90 ? '' : Math.round(spare) + ' min before it closes' };
-    if (spare >= needMin) return { cls: 'tight', txt: 'Tight · ' + closeTxt + arrTxt, sub: 'Only ' + Math.round(spare) + ' min before it closes' };
-    return { cls: 'late', txt: 'Too late · ' + closeTxt + arrTxt, sub: needMin ? 'Not enough time there before it closes' : '' };
+    const cl = dayLabel(atArr[1], now) + hhmm(atArr[1]);
+    if (spare >= needMin + 15) return { cls: 'ok', pill: (cur ? 'Open till ' : 'Opens ' + hhmm(atArr[0]) + ' · till ') + cl, sub: arr + (spare <= 90 ? ' · ' + Math.round(spare) + ' min before it closes' : ''), until: cl };
+    if (spare >= needMin) return { cls: 'tight', pill: 'Hurry! Closes ' + cl, sub: 'Only ' + Math.round(spare) + ' min spare when you get there', until: cl };
+    return { cls: 'late', pill: 'Too late · closes ' + cl, sub: arr + (needMin ? ' · not enough time there' : '') };
   }
   const next = iv.find(([a]) => a > arrive);
-  const lastClose = cur ? cur[1] : null;
-  if (lastClose != null) return { cls: 'late', txt: 'Too late · closes ' + hhmm(lastClose) + arrTxt, sub: next ? 'Opens again ' + dayLabel(next[0], now) + hhmm(next[0]) : '' };
-  return { cls: 'closed', txt: 'Closed now' + (next ? ' · opens ' + dayLabel(next[0], now) + hhmm(next[0]) : '') };
+  if (cur) return { cls: 'late', pill: 'Too late · closes ' + hhmm(cur[1]), sub: arr + (next ? ' · opens again ' + dayLabel(next[0], now) + hhmm(next[0]) : '') };
+  return { cls: 'closed', pill: 'Closed' + (next ? ' · opens ' + dayLabel(next[0], now) + hhmm(next[0]) : '') };
 }
-
 function isOpenAt(periods, now, driveMin, needMin){
   const v = verdict(periods, now, Math.ceil(driveMin), needMin);
   return v.cls === 'ok' || v.cls === 'tight';
@@ -642,51 +636,51 @@ async function driveTimes(here, dests){
 }
 const mins = m => m < 60 ? Math.max(1, Math.round(m)) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min';
 
+function bigTime(min, guess){
+  const m = Math.max(1, Math.round(min));
+  if (m < 100) return `<b class="blk">${guess ? '~' : ''}${m}</b><small>MIN</small>`;
+  return `<b class="blk s">${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}</b><small>DRIVE</small>`;
+}
 function renderBoard(results){
   const names = new Set(shown().map(p => p.name));
   const catsOf = n => sortCats((places.find(p => p.name === n) || {}).cats || []);
   const vis = results.filter(r => names.has(r.query));
   const key = r => r.hits[0] ? (r.drive ? r.drive.min : r.hits[0].d / 500) : Infinity;
   const sorted = [...vis].sort((a, b) => key(a) - key(b));
-  if (!sorted.length) { $('board').innerHTML = '<div class="hint">No results for these categories yet. Tap <b>Check distances</b>.</div>'; return; }
+  if (!sorted.length) { $('board').innerHTML = '<div class="card hint">No results for these categories yet. Tap <b>CHECK NOW</b>.</div>'; return; }
   const now = lastTime ? weekMin(lastTime) : weekMin(new Date());
   const need = Number(store.get('need', 10));
-  const arrow = '<svg class="ar" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h15M14 7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const head = (r, ds, near) => `${arrow}<div class="nm">${esc(r.query)}</div><div class="ds${near ? ' near' : ''}">${ds}</div>` +
-    `<div class="cats">${catsOf(r.query).map(c => `<span class="cat">${esc(c)}</span>`).join('')}</div>`;
-  $('board').innerHTML = sorted.map((r, i) => {
-    if (r.error) return `<div class="row">${head(r, '–')}<div class="ad err">${esc(r.error)}</div></div>`;
+  const dirUrl = h => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + h.loc.lat + ',' + h.loc.lng + '&destination_place_id=' + encodeURIComponent(h.id);
+  const tags = n => { const c = catsOf(n); return c.length ? `<div class="cats">${c.map(x => `<span class="cat">${esc(x)}</span>`).join('')}</div>` : ''; };
+  $('board').innerHTML = sorted.map(r => {
     const h = r.hits[0];
-    if (!h) return `<div class="row">${head(r, '–')}<div class="ad">None found in the search area.</div></div>`;
-    const dir = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + h.loc.lat + ',' + h.loc.lng + '&destination_place_id=' + encodeURIComponent(h.id);
-    const more = r.hits.slice(1, 3).map(x => fmt(x.d));
+    if (r.error || !h) return `<div class="card res"><div class="rb"><div class="big"><b class="blk">–</b><small>MIN</small></div><div class="info"><span class="nm blk">${esc(r.query)}</span>${tags(r.query)}<span class="${r.error ? 'err' : 'ln'}">${esc(r.error || 'None found in the search area.')}</span></div></div></div>`;
     const dv = r.drive;
-    const big = dv ? (dv.guess ? '~' : '') + mins(dv.min) : fmt(h.d);
-    const sub = dv ? (dv.guess ? 'About ' + mins(dv.min) + ' drive (estimate) · ' + fmt(h.d) + ' away' : mins(dv.min) + ' drive · ' + fmt(dv.m) + ' by road') : fmt(h.d) + ' away';
     const v = verdict(h.hours, now, dv ? Math.ceil(dv.min) : null, need);
-    let alt = '';
+    const big = dv ? bigTime(dv.min, dv.guess) : `<b class="blk s">${esc(fmt(h.d).split(' ')[0])}</b><small>${esc((fmt(h.d).split(' ')[1] || '').toUpperCase())}</small>`;
+    const dist = dv && !dv.guess ? fmt(dv.m) + ' by road' : fmt(h.d) + ' away';
+    const sub = [v.sub, dist].filter(Boolean).join(' · ');
+    const more = r.hits.slice(1, 3).map(x => fmt(x.d));
+    let strip = '';
     if (v.cls === 'late' || v.cls === 'closed') {
-      if (!r.cands) alt = `<div class="alt none">Tap <b>Check distances</b> again to look for an open ${esc(r.query)}.</div>`;
+      if (!r.cands) strip = `<div class="strip none">Tap CHECK NOW again to look for an open one</div>`;
       else {
         const ok = r.cands.filter(c => c.drive && isOpenAt(c.hit.hours, now, c.drive.min, need)).sort((a, b) => a.drive.min - b.drive.min)[0];
         if (ok) {
           const av = verdict(ok.hit.hours, now, Math.ceil(ok.drive.min), need);
-          const adir = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + ok.hit.loc.lat + ',' + ok.hit.loc.lng + '&destination_place_id=' + encodeURIComponent(ok.hit.id);
-          alt = `<div class="alt"><div class="altt">Nearest open ${esc(r.query)}</div>
-            <div class="altn"><b>${esc(ok.hit.name)}</b><span class="altd">${esc((ok.drive.guess ? '~' : '') + mins(ok.drive.min))}</span></div>
-            <div class="hr ${av.cls}" style="margin-top:4px"><span class="pill">${esc(av.txt)}</span></div>
-            <div class="aa">${esc(ok.hit.addr)} · ${esc(fmt(ok.hit.d))} away · <a href="${esc(adir)}" target="_blank" rel="noopener">Directions</a></div></div>`;
-        } else {
-          alt = `<div class="alt none">No ${esc(r.query)} nearby is open when you could get there.</div>`;
-        }
+          const where = ok.hit.addr.split(',')[0] || ok.hit.name;
+          strip = `<a class="strip" href="${esc(dirUrl(ok.hit))}" target="_blank" rel="noopener"><span>OPEN ONE → ${esc(where)}${av.until ? ', until ' + esc(av.until) : ''}</span><b class="blk">${esc((ok.drive.guess ? '~' : '') + Math.max(1, Math.round(ok.drive.min)))} MIN</b></a>`;
+        } else strip = `<div class="strip none">NO ${esc(r.query.toUpperCase())} NEARBY IS OPEN IN TIME</div>`;
       }
     }
-    return `<div class="row${i === 0 ? ' first' : ''}">${head(r, esc(big), i === 0)}
-      <div class="dv">${esc(sub)}</div>
-      <div class="hr ${v.cls}"><span class="pill">${esc(v.txt)}</span>${v.sub ? `<span class="hs">${esc(v.sub)}</span>` : ''}</div>
-      ${alt}
-      <div class="ad">${esc(h.name)} · ${esc(h.addr)} · <a href="${esc(dir)}" target="_blank" rel="noopener">Directions</a></div>
-      ${more.length ? `<div class="more">Next nearest: ${esc(more.join(', '))}</div>` : ''}</div>`;
+    return `<div class="card res ${v.cls === 'tight' ? 'tight' : ''}"><div class="rb">
+      <div class="big">${big}</div>
+      <div class="info"><span class="nm blk">${esc(r.query)}</span>${tags(r.query)}
+        <span class="pill ${v.cls}">${esc(v.pill)}</span>
+        <span class="ln">${esc(sub)}</span>
+        <span class="ln">${esc(h.name)} · ${esc(h.addr)} · <a href="${esc(dirUrl(h))}" target="_blank" rel="noopener">Directions</a></span>
+        ${more.length ? `<span class="more">Next nearest: ${esc(more.join(', '))}</span>` : ''}
+      </div></div>${strip}</div>`;
   }).join('');
 }
 
@@ -694,7 +688,7 @@ $('go').addEventListener('click', async () => {
   const list = shown();
   if (!list.length) { setStatus(places.length ? 'No places in the chosen categories.' : 'Add a place first.'); return; }
   if (!apiKey) { setStatus('Add your Google Maps API key in Settings first.'); $('settings').open = true; return; }
-  $('go').disabled = true; $('goTxt').textContent = 'Checking…';
+  $('go').disabled = true; $('goTxt').textContent = 'CHECKING…';
   try {
     setStatus('Finding your location…');
     const [here] = await Promise.all([getPosition(), loadMaps()]);
@@ -724,7 +718,7 @@ $('go').addEventListener('click', async () => {
       const dt2 = await driveTimes(here, want.map(c => c.hit.loc));
       want.forEach((c, i) => { c.drive = dt2.times[i]; });
     }
-    lastResults = results; lastTime = new Date();
+    lastResults = results; lastTime = new Date(); updSub();
     renderBoard(results);
     setStatus('Updated ' + lastTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) +
       (filter.length ? ' · showing ' + filter.join(', ') : '') +
@@ -732,7 +726,7 @@ $('go').addEventListener('click', async () => {
   } catch (e) {
     setStatus(e.message || String(e));
   } finally {
-    $('go').disabled = false; $('goTxt').textContent = 'Check distances';
+    $('go').disabled = false; $('goTxt').textContent = 'CHECK NOW';
   }
 });
 
